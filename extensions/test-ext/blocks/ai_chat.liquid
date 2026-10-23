@@ -1,0 +1,41 @@
+
+{% schema %}
+{
+  "name": "AI Chat Widget",
+  "target": "body",
+  "stylesheet": "ai-chat.css",
+  "javascript": "ai-chat.js",
+  "settings": [
+    {
+      "type": "text",
+      "id": "chat_title",
+      "label": "Chat title",
+      "default": "Chat with us"
+    }
+  ]
+}
+{% endschema %}
+
+<div id="interact-ai-widget" data-chat-title="{{ block.settings.chat_title | escape }}">
+  <button id="interact-ai-toggle" type="button" aria-label="Open chat">
+    Chat with us
+  </button>
+
+  <section id="interact-ai-panel" hidden>
+    <header id="interact-ai-header">
+      <strong id="interact-ai-title">{{ block.settings.chat_title | escape }}</strong>
+      <button id="interact-ai-close" type="button" aria-label="Close chat">×</button>
+    </header>
+
+    <div id="interact-ai-messages" aria-live="polite">
+      <div class="interact-ai-message bot">
+        Hi! 👋 How can I help you today?
+      </div>
+    </div>
+
+    <form id="interact-ai-form">
+      <input id="interact-ai-input" type="text" placeholder="Ask a question..." autocomplete="off" required>
+      <button type="submit">Send</button>
+    </form>
+  </section>
+</div>
