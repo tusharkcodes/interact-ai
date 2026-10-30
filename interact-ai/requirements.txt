@@ -1,0 +1,12 @@
+fastapi
+sqlalchemy
+alembic
+uvicorn
+PyJWT
+python-dotenv
+sqlalchemy
+psycopg[binary]
+alembic 
+pydantic-settings
+requests
+cryptography

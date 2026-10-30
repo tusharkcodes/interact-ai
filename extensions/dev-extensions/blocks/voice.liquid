@@ -1,0 +1,22 @@
+{% schema %}
+{
+  "name": "AI Voice Widget",
+  "target": "body",
+  "stylesheet": "voice.css",
+  "javascript": "voice.js",
+  "settings": [
+    {
+      "type": "text",
+      "id": "voice_title",
+      "label": "Voice title",
+      "default": "Talk with us"
+    }
+  ]
+}
+{% endschema %}
+
+<div
+  id="interact-ai-voice-root"
+  data-voice-title="{{ block.settings.voice_title | escape }}"
+  data-script-src="/apps/interact-ai/voice.js"
+></div>

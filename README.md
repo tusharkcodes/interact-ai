@@ -240,3 +240,8 @@ Internationalization:
 # interact-ai
 Personal Projects
 >>>>>>> 33586e174d89f72f338aa8d9c9512d4d085046b1
+
+
+customers/data_request	Respond to requests for a customer's stored data.
+customers/redact	Delete or redact a customer's personal data when required.
+shop/redact	Delete or redact a shop's data when required after uninstall.

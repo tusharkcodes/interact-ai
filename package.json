@@ -2,8 +2,10 @@
   "name": "interact-ai",
   "private": true,
   "scripts": {
-    "build": "react-router build",
+    "build": "npm run build:widgets && react-router build",
+    "build:widgets": "WIDGET=chat vite build --config extensions/dev-extensions/vite.config.ts && WIDGET=voice vite build --config extensions/dev-extensions/vite.config.ts",
     "dev": "shopify app dev",
+    "dev:widgets": "WIDGET=chat vite build --config extensions/dev-extensions/vite.config.ts --watch",
     "config:link": "shopify app config link",
     "generate": "shopify app generate",
     "deploy": "shopify app deploy",

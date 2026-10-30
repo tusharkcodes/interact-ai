@@ -1,0 +1,22 @@
+{% schema %}
+{
+  "name": "AI Chat Widget",
+  "target": "body",
+  "stylesheet": "ai-chat.css",
+  "javascript": "ai-chat.js",
+  "settings": [
+    {
+      "type": "text",
+      "id": "chat_title",
+      "label": "Chat title",
+      "default": "Chat with us"
+    }
+  ]
+}
+{% endschema %}
+
+<div
+  id="interact-ai-chat-root"
+  data-chat-title="{{ block.settings.chat_title | escape }}"
+  data-script-src="/apps/interact-ai/chat.js"
+></div>
