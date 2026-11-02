@@ -1,27 +1,43 @@
 import { useState } from "react";
+import upload_Agent_Knowledge_Base from "../../../services/api/agents/agents.js";
 
-/**
- * Create a knowledge base: name + file upload + optional section label.
- */
 export function KnowledgeBaseForm({ onCreate }) {
   const [name, setName] = useState("");
   const [section, setSection] = useState("");
   const [fileName, setFileName] = useState("");
+  const [selectedFile, setSelectedFile] = useState(null);
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
-    if (!name.trim()) return;
 
-    onCreate?.({
-      id: `kb-${Date.now()}`,
-      name: name.trim(),
-      section: section.trim() || "General",
-      fileName: fileName || "No file selected",
-    });
+    if (!name.trim()) {
+      console.error("Knowledge base name is required");
+      return;
+    }
 
-    setName("");
-    setSection("");
-    setFileName("");
+    if (!selectedFile) {
+      console.error("Please select a file");
+      return;
+    }
+
+    const formData = new FormData();
+
+    formData.append("name", name.trim());
+    formData.append("section", section.trim() || "General");
+    formData.append("file", selectedFile);
+
+    try {
+      const response = await upload_Agent_Knowledge_Base(formData);
+
+      console.log("Backend response:", response);
+
+      onCreate?.(response.data);
+    } catch (error) {
+      console.error(
+        "Upload failed:",
+        error.response?.data || error.message
+      );
+    }
   }
 
   return (
@@ -44,10 +60,12 @@ export function KnowledgeBaseForm({ onCreate }) {
 
           <s-drop-zone
             label="Upload file"
-            accept=".pdf,.txt,.md,.csv,.docx"
+            accept=".pdf,.txt,.docx"
             onChange={(event) => {
               const files = event.currentTarget?.files;
               const first = files?.[0];
+
+              setSelectedFile(first ?? null);
               setFileName(first?.name ?? "");
             }}
           />
@@ -56,7 +74,7 @@ export function KnowledgeBaseForm({ onCreate }) {
             <s-paragraph>Selected: {fileName}</s-paragraph>
           ) : null}
 
-          <s-button type="submit" variant="primary">
+          <s-button type="submit" variant="primary" onClick={handleSubmit}>
             Save knowledge base
           </s-button>
         </s-stack>

@@ -3,9 +3,12 @@ import os
 from urllib.parse import urlparse
 
 import jwt
+from sqlalchemy.orm import Session
+from app.core.database import get_db
 from fastapi import Depends, HTTPException
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 import requests
+from app.models.stores.stores import Stores
 from app.core.config import settings
 SHOPIFY_CLIENT_ID = settings.SHOPIFY_CLIENT_ID
 SHOPIFY_CLIENT_SECRET = settings.SHOPIFY_CLIENT_SECRET
@@ -15,6 +18,7 @@ bearer = HTTPBearer()
 
 def get_shop_from_id_token(
     credentials: HTTPAuthorizationCredentials = Depends(bearer),
+    db: Session = Depends(get_db),
 ) -> str:
     # The backend must verify the JWT signature and claims before trusting the shop identity.
     token = credentials.credentials
@@ -42,8 +46,17 @@ def get_shop_from_id_token(
             or issuer.path.rstrip("/") != "/admin"
         ):
             raise ValueError("Invalid Shopify issuer or destination")
+        
+        store = db.query(Stores).filter(
+        Stores.shop_domain == shop).first()
 
-        return shop
+        if not store:
+            raise HTTPException(
+                status_code=403,
+                detail="Store not found in database"
+            )
+
+        return store
 
     except (jwt.InvalidTokenError, ValueError, KeyError):
         raise HTTPException(

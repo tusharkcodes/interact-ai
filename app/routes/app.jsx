@@ -6,8 +6,8 @@ import { syncInstalledShop } from "../services/store-sync.server";
 
 
 export const loader = async ({ request }) => {
-  const { session } = await authenticate.admin(request);
-  await syncInstalledShop(session.shop);
+  const { admin, session } = await authenticate.admin(request);
+  await syncInstalledShop(admin, session.shop);
   // eslint-disable-next-line no-undef
   return { apiKey: process.env.SHOPIFY_API_KEY || "" };
 };

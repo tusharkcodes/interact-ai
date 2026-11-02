@@ -11,10 +11,15 @@ from app.models.stores.stores import Stores
 
 router = APIRouter()
 
+
 class ShopInstallPayload(BaseModel):
     shop_domain: str = Field(
         pattern=r"^[a-zA-Z0-9][a-zA-Z0-9-]*\.myshopify\.com$"
     )
+    shop_name: str | None = None
+    shop_owner_email: str | None = None
+    currency: str | None = None
+    timezone: str | None = None
 
 class ShopScopesPayload(BaseModel):
     shop_domain: str
@@ -52,7 +57,7 @@ def sync_shop_installation(
     db: Session = Depends(get_db),
 ):
     shop_domain = payload.shop_domain.lower()
-
+    print(f"Received installation payload for shop: {payload}")
     store = db.scalar(
         select(Stores).where(Stores.shop_domain == shop_domain)
     )
@@ -61,7 +66,12 @@ def sync_shop_installation(
         store = Stores(
             shop_domain=shop_domain,
             installation_status="installed",
+            shop_name=payload.shop_name,
+            shop_owner_email=payload.shop_owner_email,
+            currency=payload.currency,
+            timezone=payload.timezone,
             installed_at=datetime.now(timezone.utc),
+
         )
         db.add(store)
     else:

@@ -1,23 +1,15 @@
 
 import { authenticate } from "../shopify.server";
+import { syncShopRedaction } from "../services/privacy-sync.server";
 
-export const action = async ({ request }) => {
-  const { payload, topic, shop } =
-    await authenticate.webhook(request);
+export async function action({ request }) {
+  const { shop, topic } = await authenticate.webhook(request);
 
   if (topic !== "SHOP_REDACT") {
-    return new Response("Unexpected webhook topic", {
-      status: 400,
-    });
+    return new Response("Unexpected webhook topic", { status: 400 });
   }
 
-  console.log("Shop redaction request received", {
-    shop,
-    shopId: payload.shop_id,
-  });
-
-  // TODO: Delete this shop's application data from
-  // FastAPI/PostgreSQL and any other applicable storage.
+  await syncShopRedaction(shop);
 
   return new Response(null, { status: 200 });
-};
+}

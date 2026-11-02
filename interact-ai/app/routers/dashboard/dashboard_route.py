@@ -10,7 +10,7 @@ router = APIRouter()
 @router.get("/dashboard")
 def get_dashboard(shop: str = Depends(get_shop_from_id_token)):
     return {
-        "shop": shop,
+        "shop": shop.shop_domain,
         "total_users": 100,
         "active_users": 80,
         "inactive_users": 20,
@@ -19,7 +19,7 @@ def get_dashboard(shop: str = Depends(get_shop_from_id_token)):
 
 
 @router.get("/dashboard/users")
-def get_dashboard_users(db: Session = Depends(get_db)):
+def get_dashboard_users(shop: str = Depends(get_shop_from_id_token), db: Session = Depends(get_db)):
     total_users = db.query(Stores).count()
 
     active_users = db.query(Stores).filter(

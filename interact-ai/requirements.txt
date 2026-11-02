@@ -10,3 +10,8 @@ alembic
 pydantic-settings
 requests
 cryptography
+pymupdf
+python-docx
+python-multipart
+sentence-transformers
+qdrant-client
