@@ -1,31 +1,14 @@
-from sentence_transformers import SentenceTransformer
+"""Compatibility re-export — implementation lives in services."""
 
-MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+from app.services.document_processing.embedding import (
+    generate_embeddings,
+    get_model,
+)
 
-# Load the model only once when this module is imported
-model = SentenceTransformer(MODEL_NAME)
+__all__ = ["generate_embeddings", "get_model", "model"]
 
 
-def generate_embeddings(chunks: list):
-    if not chunks:
-        return []
-
-    texts = [chunk["text"] for chunk in chunks]
-
-    embeddings = model.encode(
-        texts,
-        batch_size=32,
-        convert_to_numpy=True,
-        normalize_embeddings=True,
-        show_progress_bar=False
-    )
-
-    embedded_chunks = []
-
-    for chunk, embedding in zip(chunks, embeddings):
-        embedded_chunks.append({
-            **chunk,
-            "embedding": embedding.tolist()
-        })
-
-    return embedded_chunks
+def __getattr__(name: str):
+    if name == "model":
+        return get_model()
+    raise AttributeError(f"module {__name__!r} has no attribute {name!r}")

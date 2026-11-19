@@ -15,10 +15,7 @@ async def lifespan(app: FastAPI):
     create_collection()
     yield
 
-
-
-app = FastAPI()
-
+app = FastAPI(lifespan=lifespan)
 
 app.add_middleware(
     CORSMiddleware,
@@ -36,7 +33,6 @@ app.include_router(shopify_init_router, prefix="/api/internal", tags=["Internal"
 
 @app.get("/")
 def read_root():
-
     return {
        "message": "Welcome to the Interact AI API."
     }

@@ -28,10 +28,20 @@ export function KnowledgeBaseForm({ onCreate }) {
 
     try {
       const response = await upload_Agent_Knowledge_Base(formData);
+      const payload = response.data;
 
-      console.log("Backend response:", response);
+      onCreate?.({
+        id: payload?.knowledge_base?.id ?? `kb-${Date.now()}`,
+        name: payload?.knowledge_base?.name ?? name.trim(),
+        section: section.trim() || "General",
+        fileName: selectedFile.name,
+        document: payload?.document ?? null,
+      });
 
-      onCreate?.(response.data);
+      setName("");
+      setSection("");
+      setSelectedFile(null);
+      setFileName("");
     } catch (error) {
       console.error(
         "Upload failed:",

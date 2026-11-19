@@ -8,6 +8,11 @@ from app.core.database import Base
 
 # Import models so SQLAlchemy registers their tables.
 from app.models.stores.stores import Stores  # noqa: F401
+from app.models.store_agents.knowledge_base import KnowledgeBase  # noqa: F401
+from app.models.store_agents.knowledge_base_document import (  # noqa: F401
+    KnowledgeBaseDocument,
+)
+from app.models.store_agents.store_agent import StoreAgent  # noqa: F401
 
 config = context.config
 

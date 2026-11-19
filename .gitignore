@@ -16,6 +16,10 @@ database.sqlite
 .env
 .env.*
 
+# Uploaded knowledge-base files (local storage)
+/interact-ai/uploads/
+/interact-ai/temp_uploads/
+
 
 
 
