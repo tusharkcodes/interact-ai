@@ -1,0 +1,20 @@
+{
+  "name": "example_case_pack",
+  "description": "Copy this file when adding a new evaluation suite for another KB or store.",
+  "shop_id": "your-shop.myshopify.com",
+  "knowledge_base_ids": ["kb-uuid-here"],
+  "top_k": 5,
+  "system_prompt": "Answer only from retrieved context. If unsure, say you do not have enough information.",
+  "cases": [
+    {
+      "id": "sample_case_1",
+      "query": "Replace with a real customer question",
+      "relevant_chunk_ids": [],
+      "relevant_contains": ["keyword that should appear in a relevant chunk"],
+      "expected_answer_facts": ["fact that should appear in the answer"],
+      "reference_answer": "Optional gold answer for the LLM judge.",
+      "expect_insufficient_info": false,
+      "tags": ["example"]
+    }
+  ]
+}

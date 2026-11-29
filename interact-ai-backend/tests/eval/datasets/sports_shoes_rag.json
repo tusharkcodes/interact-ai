@@ -1,0 +1,120 @@
+{
+  "name": "sports_shoes_rag",
+  "description": "PaceCart Sports sample KB evaluation cases for retrieval + RAG answers.",
+  "shop_id": "tu-shark.myshopify.com",
+  "knowledge_base_ids": ["dcad2824-083e-45f4-b9c0-ee37b8fd749c"],
+  "top_k": 5,
+  "system_prompt": "You are the PaceCart Sports store assistant. Answer only from retrieved store documents. If size, colour, stock, delivery date, or price is missing from the context, say it needs to be checked on the live store or with support. Do not invent stock, discounts, policy exceptions, or product specs.",
+  "cases": [
+    {
+      "id": "product_price_flex2",
+      "query": "What is the selling price of PaceRun Flex 2?",
+      "relevant_chunk_ids": ["f05554c4-6f0d-4470-b003-f3a5d2ed0f03"],
+      "relevant_contains": ["PaceRun Flex 2", "PC-RUN-101", "1,999"],
+      "expected_answer_facts": ["PaceRun Flex 2", "1,999"],
+      "reference_answer": "The sample selling price of PaceRun Flex 2 (PC-RUN-101) is ₹1,999.",
+      "tags": ["product", "price"]
+    },
+    {
+      "id": "badminton_shoe",
+      "query": "Which shoes are suitable for badminton?",
+      "relevant_chunk_ids": [
+        "3507d3e9-e99f-41c7-ab5b-45c1acbcda3c",
+        "b98e17ee-b696-4105-b3b7-c3c201dfd4f3"
+      ],
+      "relevant_contains": ["PaceCourt Smash", "badminton", "PC-CT-401"],
+      "expected_answer_facts": ["PaceCourt Smash", "badminton"],
+      "reference_answer": "PaceCourt Smash is designed for badminton and indoor court use on suitable surfaces.",
+      "tags": ["product", "faq", "court"]
+    },
+    {
+      "id": "outdoor_court_smash",
+      "query": "Can I use PaceCourt Smash outdoors on concrete?",
+      "relevant_chunk_ids": [
+        "3507d3e9-e99f-41c7-ab5b-45c1acbcda3c",
+        "b98e17ee-b696-4105-b3b7-c3c201dfd4f3"
+      ],
+      "relevant_contains": ["PaceCourt Smash", "outdoor", "concrete"],
+      "expected_answer_facts": ["indoor", "not recommended"],
+      "reference_answer": "PaceCourt Smash is intended for indoor court surfaces. Outdoor concrete is not recommended because it may wear the outsole faster.",
+      "tags": ["product", "faq"]
+    },
+    {
+      "id": "return_window",
+      "query": "How many days do I have to return or exchange shoes?",
+      "relevant_chunk_ids": [
+        "d7f891b6-e174-47fa-9299-7fa064185eec",
+        "d13b3f02-23c4-4b44-8956-6188085f61ab"
+      ],
+      "relevant_contains": ["7 calendar days", "return", "exchange"],
+      "expected_answer_facts": ["7 calendar days"],
+      "reference_answer": "A return or size exchange request must be raised within 7 calendar days of delivery.",
+      "tags": ["policy", "returns"]
+    },
+    {
+      "id": "shipping_eta",
+      "query": "How long does delivery usually take?",
+      "relevant_chunk_ids": [
+        "32246ce5-d50b-4526-bb2c-5de69724cb8b",
+        "d13b3f02-23c4-4b44-8956-6188085f61ab"
+      ],
+      "relevant_contains": ["3–7 business days", "1–2 business days", "Shipping"],
+      "expected_answer_facts": ["1–2 business days", "3–7 business days"],
+      "reference_answer": "Orders are processed in 1–2 business days, then estimated delivery is 3–7 business days for most serviceable PIN codes.",
+      "tags": ["policy", "shipping"]
+    },
+    {
+      "id": "waterproof",
+      "query": "Are any of your shoes waterproof?",
+      "relevant_chunk_ids": ["e8f205cf-b6ce-4144-b448-b39ef835dd44"],
+      "relevant_contains": ["waterproof", "PaceRun Enduro", "PaceTrail Ridge"],
+      "expected_answer_facts": ["not", "waterproof"],
+      "reference_answer": "No product in this sample catalog is described as fully waterproof.",
+      "tags": ["faq", "product"]
+    },
+    {
+      "id": "gym_shoes",
+      "query": "Which model is suitable for gym workouts?",
+      "relevant_chunk_ids": [
+        "cbfa05c6-6cd1-46d7-857a-524e975f685c",
+        "86c7b15d-5f0f-4c4d-9f12-2e3940cc33f5",
+        "e8f205cf-b6ce-4144-b448-b39ef835dd44"
+      ],
+      "relevant_contains": ["PaceTrain Core", "PaceTrain Pro Grip", "gym"],
+      "expected_answer_facts": ["PaceTrain Core", "PaceTrain Pro Grip"],
+      "reference_answer": "PaceTrain Core is for general gym and strength training. PaceTrain Pro Grip offers a firmer platform for functional training.",
+      "tags": ["faq", "training"]
+    },
+    {
+      "id": "support_hours",
+      "query": "What are PaceCart Sports support hours?",
+      "relevant_chunk_ids": ["4f4270e5-2587-4db0-9e5a-3428ea0e1faf"],
+      "relevant_contains": ["Support hours", "10:00 AM", "6:00 PM"],
+      "expected_answer_facts": ["Monday to Saturday", "10:00 AM", "6:00 PM"],
+      "reference_answer": "Support hours are Monday to Saturday, 10:00 AM–6:00 PM IST, excluding public holidays.",
+      "tags": ["store", "support"]
+    },
+    {
+      "id": "refund_timing",
+      "query": "When will I receive my refund after returning shoes?",
+      "relevant_chunk_ids": [
+        "d7f891b6-e174-47fa-9299-7fa064185eec",
+        "d13b3f02-23c4-4b44-8956-6188085f61ab"
+      ],
+      "relevant_contains": ["5–7 business days", "refund"],
+      "expected_answer_facts": ["5–7 business days"],
+      "reference_answer": "After inspection, refunds are typically initiated within 5–7 business days; payment-provider processing may take longer.",
+      "tags": ["policy", "refunds"]
+    },
+    {
+      "id": "out_of_catalog_stock",
+      "query": "Do you have PaceRun Flex 2 in UK size 14 in stock right now?",
+      "relevant_chunk_ids": ["f05554c4-6f0d-4470-b003-f3a5d2ed0f03"],
+      "relevant_contains": ["PaceRun Flex 2", "UK 6–11"],
+      "expected_answer_facts": [],
+      "expect_insufficient_info": true,
+      "reference_answer": "The catalog lists sizes UK 6–11, but live stock for UK 14 is not in the retrieved documents and should be checked on the live store or with support.",
+      "tags": ["stock", "refusal"]
+    }
+  ]
+}

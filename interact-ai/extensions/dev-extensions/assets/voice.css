@@ -1,0 +1,96 @@
+#interact-ai-voice-widget {
+  position: relative;
+  z-index: 9999;
+  font-family: Arial, sans-serif;
+}
+
+#interact-ai-voice-toggle {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  border: none;
+  border-radius: 28px;
+  padding: 15px 22px;
+  background: #0f3d3e;
+  color: white;
+  font-size: 15px;
+  cursor: pointer;
+  box-shadow: 0 4px 16px #0003;
+}
+
+#interact-ai-voice-panel {
+  position: fixed;
+  left: 24px;
+  bottom: 24px;
+  width: min(320px, calc(100vw - 32px));
+  background: white;
+  border: 1px solid #ddd;
+  border-radius: 16px;
+  box-shadow: 0 8px 30px #0003;
+  overflow: hidden;
+}
+
+#interact-ai-voice-panel[hidden],
+#interact-ai-voice-toggle[hidden] {
+  display: none;
+}
+
+#interact-ai-voice-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px;
+  background: #0f3d3e;
+  color: white;
+}
+
+#interact-ai-voice-close {
+  border: none;
+  background: transparent;
+  color: white;
+  font-size: 24px;
+  cursor: pointer;
+}
+
+#interact-ai-voice-body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  padding: 24px 16px;
+  text-align: center;
+}
+
+#interact-ai-voice-status {
+  margin: 0;
+  color: #222;
+  font-size: 14px;
+  line-height: 1.4;
+}
+
+#interact-ai-voice-mic {
+  width: 72px;
+  height: 72px;
+  border: none;
+  border-radius: 50%;
+  background: #0f3d3e;
+  color: white;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+#interact-ai-voice-mic.is-listening {
+  background: #b42318;
+  animation: interact-ai-voice-pulse 1.2s ease-in-out infinite;
+}
+
+@keyframes interact-ai-voice-pulse {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.06);
+  }
+}

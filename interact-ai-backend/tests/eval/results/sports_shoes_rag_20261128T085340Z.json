@@ -1,0 +1,634 @@
+{
+  "dataset": "sports_shoes_rag",
+  "shop_id": "tu-shark.myshopify.com",
+  "knowledge_base_ids": [
+    "dcad2824-083e-45f4-b9c0-ee37b8fd749c"
+  ],
+  "traditional": {
+    "mode": "traditional",
+    "dataset": "sports_shoes_rag",
+    "summary": {
+      "cases": 10,
+      "top_k": 5,
+      "precision_at_k": 0.48,
+      "recall_at_k": 1.4333,
+      "f1_at_k": 0.7,
+      "hit_at_k": 1.0,
+      "mrr": 1.0,
+      "ndcg_at_k": 1.2247,
+      "map": 1.33
+    },
+    "cases": [
+      {
+        "id": "product_price_flex2",
+        "query": "What is the selling price of PaceRun Flex 2?",
+        "retrieved_count": 5,
+        "relevances": [
+          true,
+          false,
+          false,
+          true,
+          false
+        ],
+        "precision_at_k": 0.4,
+        "recall_at_k": 2.0,
+        "f1_at_k": 0.6667,
+        "hit_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.4307,
+        "average_precision": 1.5,
+        "retrieved": [
+          {
+            "chunk_id": "f05554c4-6f0d-4470-b003-f3a5d2ed0f03",
+            "score": 0.6192681,
+            "page_number": 1,
+            "chunk_index": 2,
+            "relevant": true,
+            "content_preview": "PC-RUN-101 — PaceRun Flex 2\nCategory: Running MRP: I2,499 Sample selling price: I1,999\nAvailable sizes: UK 6–11 (UK) Sample colours: Navy / White; Black / Lime\nMaterials and constr"
+          },
+          {
+            "chunk_id": "6afb2f9c-0cd6-448c-882a-859adc31e51e",
+            "score": 0.5014183,
+            "page_number": 1,
+            "chunk_index": 3,
+            "relevant": false,
+            "content_preview": "PC-RUN-102 — PaceRun Enduro\nCategory: Running MRP: I3,499 Sample selling price: I2,899\nAvailable sizes: UK 6–12 (UK) Sample colours: Black / Red; Grey / Blue\nMaterials and construc"
+          },
+          {
+            "chunk_id": "dc479ec7-0eb4-4667-96ae-016d0f18ae1f",
+            "score": 0.4774529,
+            "page_number": 2,
+            "chunk_index": 9,
+            "relevant": false,
+            "content_preview": "PC-RUN-103 — PaceRun Sprint Lite\nCategory: Running MRP: I1,799 Sample selling price: I1,499\nAvailable sizes: UK 5–10 (UK) Sample colours: Blue; Black / White\nMaterials and construc"
+          },
+          {
+            "chunk_id": "e8f205cf-b6ce-4144-b448-b39ef835dd44",
+            "score": 0.47274676,
+            "page_number": 5,
+            "chunk_index": 18,
+            "relevant": true,
+            "content_preview": "PaceCart Sports • Sample RAG Knowledge Base\nPage 5\n9. Frequently Asked Questions\nQ: Which shoes are best for daily running? A: PaceRun Flex 2 or PaceRun Enduro are intended for roa"
+          },
+          {
+            "chunk_id": "cbfa05c6-6cd1-46d7-857a-524e975f685c",
+            "score": 0.4605869,
+            "page_number": 1,
+            "chunk_index": 4,
+            "relevant": false,
+            "content_preview": "PC-TRN-201 — PaceTrain Core\nCategory: Training MRP: I2,199 Sample selling price: I1,799\nAvailable sizes: UK 5–11 (UK) Sample colours: Black; White / Grey\nMaterials and construction"
+          }
+        ]
+      },
+      {
+        "id": "badminton_shoe",
+        "query": "Which shoes are suitable for badminton?",
+        "retrieved_count": 5,
+        "relevances": [
+          true,
+          true,
+          true,
+          false,
+          false
+        ],
+        "precision_at_k": 0.6,
+        "recall_at_k": 1.5,
+        "f1_at_k": 0.8571,
+        "hit_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.3066,
+        "average_precision": 1.5,
+        "retrieved": [
+          {
+            "chunk_id": "3507d3e9-e99f-41c7-ab5b-45c1acbcda3c",
+            "score": 0.4981093,
+            "page_number": 2,
+            "chunk_index": 7,
+            "relevant": true,
+            "content_preview": "PC-CT-401 — PaceCourt Smash\nCategory: Court MRP: I2,799 Sample selling price: I2,299\nAvailable sizes: UK 6–11 (UK) Sample colours: White / Green; White / Navy\nMaterials and constru"
+          },
+          {
+            "chunk_id": "b98e17ee-b696-4105-b3b7-c3c201dfd4f3",
+            "score": 0.4750403,
+            "page_number": 5,
+            "chunk_index": 19,
+            "relevant": true,
+            "content_preview": "A: PaceCourt Smash is designed for badminton and indoor court use on suitable surfaces. It has a non-marking\noutsole. Q: Can I use PaceCourt Smash outdoors? A: It is intended for i"
+          },
+          {
+            "chunk_id": "e8f205cf-b6ce-4144-b448-b39ef835dd44",
+            "score": 0.46881846,
+            "page_number": 5,
+            "chunk_index": 18,
+            "relevant": true,
+            "content_preview": "PaceCart Sports • Sample RAG Knowledge Base\nPage 5\n9. Frequently Asked Questions\nQ: Which shoes are best for daily running? A: PaceRun Flex 2 or PaceRun Enduro are intended for roa"
+          },
+          {
+            "chunk_id": "86c7b15d-5f0f-4c4d-9f12-2e3940cc33f5",
+            "score": 0.38136333,
+            "page_number": 2,
+            "chunk_index": 6,
+            "relevant": false,
+            "content_preview": "PC-TRN-202 — PaceTrain Pro Grip\nCategory: Training MRP: I3,299 Sample selling price: I2,699\nAvailable sizes: UK 6–12 (UK) Sample colours: Black / Orange; Olive\nMaterials and constr"
+          },
+          {
+            "chunk_id": "ce4e4713-b793-4ac5-8123-6556e78b425b",
+            "score": 0.32550254,
+            "page_number": 2,
+            "chunk_index": 10,
+            "relevant": false,
+            "content_preview": "• Compare the measurement with the store's official size chart before ordering. This sample document does not\ninclude centimetre-to-UK size conversions. • Leave roughly a thumb's w"
+          }
+        ]
+      },
+      {
+        "id": "outdoor_court_smash",
+        "query": "Can I use PaceCourt Smash outdoors on concrete?",
+        "retrieved_count": 5,
+        "relevances": [
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "f1_at_k": 0.5714,
+        "hit_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "average_precision": 1.0,
+        "retrieved": [
+          {
+            "chunk_id": "b98e17ee-b696-4105-b3b7-c3c201dfd4f3",
+            "score": 0.69750655,
+            "page_number": 5,
+            "chunk_index": 19,
+            "relevant": true,
+            "content_preview": "A: PaceCourt Smash is designed for badminton and indoor court use on suitable surfaces. It has a non-marking\noutsole. Q: Can I use PaceCourt Smash outdoors? A: It is intended for i"
+          },
+          {
+            "chunk_id": "3507d3e9-e99f-41c7-ab5b-45c1acbcda3c",
+            "score": 0.5096448,
+            "page_number": 2,
+            "chunk_index": 7,
+            "relevant": true,
+            "content_preview": "PC-CT-401 — PaceCourt Smash\nCategory: Court MRP: I2,799 Sample selling price: I2,299\nAvailable sizes: UK 6–11 (UK) Sample colours: White / Green; White / Navy\nMaterials and constru"
+          },
+          {
+            "chunk_id": "e8f205cf-b6ce-4144-b448-b39ef835dd44",
+            "score": 0.37724006,
+            "page_number": 5,
+            "chunk_index": 18,
+            "relevant": false,
+            "content_preview": "PaceCart Sports • Sample RAG Knowledge Base\nPage 5\n9. Frequently Asked Questions\nQ: Which shoes are best for daily running? A: PaceRun Flex 2 or PaceRun Enduro are intended for roa"
+          },
+          {
+            "chunk_id": "7be0be60-c8bd-444a-95f5-e3acd9b8a711",
+            "score": 0.3454939,
+            "page_number": 5,
+            "chunk_index": 21,
+            "relevant": false,
+            "content_preview": "Q: Are the listed prices final? A: The prices in this document are sample prices only. The live product page and checkout display the actual price,\ndiscounts, taxes and shipping ch"
+          },
+          {
+            "chunk_id": "d7cf57b9-5986-4978-803d-cd086e1216c8",
+            "score": 0.30982393,
+            "page_number": 2,
+            "chunk_index": 8,
+            "relevant": false,
+            "content_preview": "PC-TRAIL-501 — PaceTrail Ridge\nCategory: Trail Running MRP: I3,999 Sample selling price: I3,399\nAvailable sizes: UK 6–12 (UK) Sample colours: Charcoal / Yellow; Brown / Black\nMater"
+          }
+        ]
+      },
+      {
+        "id": "return_window",
+        "query": "How many days do I have to return or exchange shoes?",
+        "retrieved_count": 5,
+        "relevances": [
+          true,
+          true,
+          false,
+          false,
+          true
+        ],
+        "precision_at_k": 0.6,
+        "recall_at_k": 1.5,
+        "f1_at_k": 0.8571,
+        "hit_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.2372,
+        "average_precision": 1.3,
+        "retrieved": [
+          {
+            "chunk_id": "d7f891b6-e174-47fa-9299-7fa064185eec",
+            "score": 0.72105235,
+            "page_number": 3,
+            "chunk_index": 12,
+            "relevant": true,
+            "content_preview": "Returns, Exchanges & Refunds (Sample)\n• A return or size exchange request must be raised within 7 calendar days of delivery. • Shoes must be unused, unwashed and undamaged, with or"
+          },
+          {
+            "chunk_id": "d13b3f02-23c4-4b44-8956-6188085f61ab",
+            "score": 0.67874414,
+            "page_number": 5,
+            "chunk_index": 20,
+            "relevant": true,
+            "content_preview": "A: Yes, request an exchange within 7 calendar days of delivery, provided the shoes meet the unused condition\nrequirements and the requested size is in stock. Q: How long does deliv"
+          },
+          {
+            "chunk_id": "b71a8017-3f1b-47b3-a287-1fd21b2d513b",
+            "score": 0.46538168,
+            "page_number": 3,
+            "chunk_index": 14,
+            "relevant": false,
+            "content_preview": "• Warranty does not cover normal wear and tear, accidental damage, misuse, incorrect cleaning, unauthorised repairs,\nmodification, or damage caused by unsuitable activity or surfac"
+          },
+          {
+            "chunk_id": "ce4e4713-b793-4ac5-8123-6556e78b425b",
+            "score": 0.4089688,
+            "page_number": 2,
+            "chunk_index": 10,
+            "relevant": false,
+            "content_preview": "• Compare the measurement with the store's official size chart before ordering. This sample document does not\ninclude centimetre-to-UK size conversions. • Leave roughly a thumb's w"
+          },
+          {
+            "chunk_id": "6610fa89-72c2-4223-ae54-808af0f35d75",
+            "score": 0.38316822,
+            "page_number": 3,
+            "chunk_index": 13,
+            "relevant": true,
+            "content_preview": "• Shipping fees and COD charges are non-refundable unless the store confirms that the return is due to an incorrect,\ndamaged or defective item. • To request a return, contact suppo"
+          }
+        ]
+      },
+      {
+        "id": "shipping_eta",
+        "query": "How long does delivery usually take?",
+        "retrieved_count": 5,
+        "relevances": [
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "precision_at_k": 0.4,
+        "recall_at_k": 1.0,
+        "f1_at_k": 0.5714,
+        "hit_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "average_precision": 1.0,
+        "retrieved": [
+          {
+            "chunk_id": "32246ce5-d50b-4526-bb2c-5de69724cb8b",
+            "score": 0.4908436,
+            "page_number": 3,
+            "chunk_index": 11,
+            "relevant": true,
+            "content_preview": "PaceCart Sports • Sample RAG Knowledge Base\nPage 3\n4. Shipping & Delivery Policy (Sample)\n• Orders are processed within 1–2 business days after payment confirmation. • Estimated de"
+          },
+          {
+            "chunk_id": "d13b3f02-23c4-4b44-8956-6188085f61ab",
+            "score": 0.41977257,
+            "page_number": 5,
+            "chunk_index": 20,
+            "relevant": true,
+            "content_preview": "A: Yes, request an exchange within 7 calendar days of delivery, provided the shoes meet the unused condition\nrequirements and the requested size is in stock. Q: How long does deliv"
+          },
+          {
+            "chunk_id": "d7f891b6-e174-47fa-9299-7fa064185eec",
+            "score": 0.29946172,
+            "page_number": 3,
+            "chunk_index": 12,
+            "relevant": false,
+            "content_preview": "Returns, Exchanges & Refunds (Sample)\n• A return or size exchange request must be raised within 7 calendar days of delivery. • Shoes must be unused, unwashed and undamaged, with or"
+          },
+          {
+            "chunk_id": "56fb5c7c-ee2b-4fa2-a178-eb876c529ba0",
+            "score": 0.23808026,
+            "page_number": 3,
+            "chunk_index": 15,
+            "relevant": false,
+            "content_preview": "Payment, Cancellation & Order Issues (Sample)\n• Accepted payment methods are the options displayed at checkout, which may include UPI, cards, net banking and\nCOD. • An order cancel"
+          },
+          {
+            "chunk_id": "4f4270e5-2587-4db0-9e5a-3428ea0e1faf",
+            "score": 0.17786312,
+            "page_number": 1,
+            "chunk_index": 1,
+            "relevant": false,
+            "content_preview": "Store Overview\nStore name: PaceCart Sports\nBusiness type: Online sports footwear retailer\nCurrency: Indian Rupees (INR)\nProduct range: Running, training, walking and court-sport sh"
+          }
+        ]
+      },
+      {
+        "id": "waterproof",
+        "query": "Are any of your shoes waterproof?",
+        "retrieved_count": 5,
+        "relevances": [
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0,
+        "f1_at_k": 0.3333,
+        "hit_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "average_precision": 1.0,
+        "retrieved": [
+          {
+            "chunk_id": "e8f205cf-b6ce-4144-b448-b39ef835dd44",
+            "score": 0.43721408,
+            "page_number": 5,
+            "chunk_index": 18,
+            "relevant": true,
+            "content_preview": "PaceCart Sports • Sample RAG Knowledge Base\nPage 5\n9. Frequently Asked Questions\nQ: Which shoes are best for daily running? A: PaceRun Flex 2 or PaceRun Enduro are intended for roa"
+          },
+          {
+            "chunk_id": "5c9577c1-7222-4ced-8f35-f0c46e64c528",
+            "score": 0.39428464,
+            "page_number": 4,
+            "chunk_index": 17,
+            "relevant": false,
+            "content_preview": "PaceCart Sports • Sample RAG Knowledge Base\nPage 4\n• Remove insoles where practical and allow shoes to dry fully before wearing again.\n• Use each shoe for its recommended activity "
+          },
+          {
+            "chunk_id": "ce4e4713-b793-4ac5-8123-6556e78b425b",
+            "score": 0.38463956,
+            "page_number": 2,
+            "chunk_index": 10,
+            "relevant": false,
+            "content_preview": "• Compare the measurement with the store's official size chart before ordering. This sample document does not\ninclude centimetre-to-UK size conversions. • Leave roughly a thumb's w"
+          },
+          {
+            "chunk_id": "b71a8017-3f1b-47b3-a287-1fd21b2d513b",
+            "score": 0.3702287,
+            "page_number": 3,
+            "chunk_index": 14,
+            "relevant": false,
+            "content_preview": "• Warranty does not cover normal wear and tear, accidental damage, misuse, incorrect cleaning, unauthorised repairs,\nmodification, or damage caused by unsuitable activity or surfac"
+          },
+          {
+            "chunk_id": "b98e17ee-b696-4105-b3b7-c3c201dfd4f3",
+            "score": 0.35755867,
+            "page_number": 5,
+            "chunk_index": 19,
+            "relevant": false,
+            "content_preview": "A: PaceCourt Smash is designed for badminton and indoor court use on suitable surfaces. It has a non-marking\noutsole. Q: Can I use PaceCourt Smash outdoors? A: It is intended for i"
+          }
+        ]
+      },
+      {
+        "id": "gym_shoes",
+        "query": "Which model is suitable for gym workouts?",
+        "retrieved_count": 5,
+        "relevances": [
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "precision_at_k": 0.8,
+        "recall_at_k": 1.3333,
+        "f1_at_k": 1.0,
+        "hit_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.2021,
+        "average_precision": 1.3333,
+        "retrieved": [
+          {
+            "chunk_id": "e8f205cf-b6ce-4144-b448-b39ef835dd44",
+            "score": 0.39221296,
+            "page_number": 5,
+            "chunk_index": 18,
+            "relevant": true,
+            "content_preview": "PaceCart Sports • Sample RAG Knowledge Base\nPage 5\n9. Frequently Asked Questions\nQ: Which shoes are best for daily running? A: PaceRun Flex 2 or PaceRun Enduro are intended for roa"
+          },
+          {
+            "chunk_id": "cbfa05c6-6cd1-46d7-857a-524e975f685c",
+            "score": 0.38059115,
+            "page_number": 1,
+            "chunk_index": 4,
+            "relevant": true,
+            "content_preview": "PC-TRN-201 — PaceTrain Core\nCategory: Training MRP: I2,199 Sample selling price: I1,799\nAvailable sizes: UK 5–11 (UK) Sample colours: Black; White / Grey\nMaterials and construction"
+          },
+          {
+            "chunk_id": "86c7b15d-5f0f-4c4d-9f12-2e3940cc33f5",
+            "score": 0.35525683,
+            "page_number": 2,
+            "chunk_index": 6,
+            "relevant": true,
+            "content_preview": "PC-TRN-202 — PaceTrain Pro Grip\nCategory: Training MRP: I3,299 Sample selling price: I2,699\nAvailable sizes: UK 6–12 (UK) Sample colours: Black / Orange; Olive\nMaterials and constr"
+          },
+          {
+            "chunk_id": "7be0be60-c8bd-444a-95f5-e3acd9b8a711",
+            "score": 0.340773,
+            "page_number": 5,
+            "chunk_index": 21,
+            "relevant": true,
+            "content_preview": "Q: Are the listed prices final? A: The prices in this document are sample prices only. The live product page and checkout display the actual price,\ndiscounts, taxes and shipping ch"
+          },
+          {
+            "chunk_id": "dc479ec7-0eb4-4667-96ae-016d0f18ae1f",
+            "score": 0.30879927,
+            "page_number": 2,
+            "chunk_index": 9,
+            "relevant": false,
+            "content_preview": "PC-RUN-103 — PaceRun Sprint Lite\nCategory: Running MRP: I1,799 Sample selling price: I1,499\nAvailable sizes: UK 5–10 (UK) Sample colours: Blue; Black / White\nMaterials and construc"
+          }
+        ]
+      },
+      {
+        "id": "support_hours",
+        "query": "What are PaceCart Sports support hours?",
+        "retrieved_count": 5,
+        "relevances": [
+          true,
+          false,
+          false,
+          false,
+          false
+        ],
+        "precision_at_k": 0.2,
+        "recall_at_k": 1.0,
+        "f1_at_k": 0.3333,
+        "hit_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.0,
+        "average_precision": 1.0,
+        "retrieved": [
+          {
+            "chunk_id": "4f4270e5-2587-4db0-9e5a-3428ea0e1faf",
+            "score": 0.72572625,
+            "page_number": 1,
+            "chunk_index": 1,
+            "relevant": true,
+            "content_preview": "Store Overview\nStore name: PaceCart Sports\nBusiness type: Online sports footwear retailer\nCurrency: Indian Rupees (INR)\nProduct range: Running, training, walking and court-sport sh"
+          },
+          {
+            "chunk_id": "32246ce5-d50b-4526-bb2c-5de69724cb8b",
+            "score": 0.5137704,
+            "page_number": 3,
+            "chunk_index": 11,
+            "relevant": false,
+            "content_preview": "PaceCart Sports • Sample RAG Knowledge Base\nPage 3\n4. Shipping & Delivery Policy (Sample)\n• Orders are processed within 1–2 business days after payment confirmation. • Estimated de"
+          },
+          {
+            "chunk_id": "d8cd032b-22da-47be-a82b-654df0259a43",
+            "score": 0.4659534,
+            "page_number": 6,
+            "chunk_index": 24,
+            "relevant": false,
+            "content_preview": "Store FAQs as question-answer\npairs. Avoid combining unrelated products or mixing return and warranty rules in one chunk. Answering rule for the chatbot: Answer only from retrieved"
+          },
+          {
+            "chunk_id": "7be0be60-c8bd-444a-95f5-e3acd9b8a711",
+            "score": 0.42716363,
+            "page_number": 5,
+            "chunk_index": 21,
+            "relevant": false,
+            "content_preview": "Q: Are the listed prices final? A: The prices in this document are sample prices only. The live product page and checkout display the actual price,\ndiscounts, taxes and shipping ch"
+          },
+          {
+            "chunk_id": "b98e17ee-b696-4105-b3b7-c3c201dfd4f3",
+            "score": 0.41073662,
+            "page_number": 5,
+            "chunk_index": 19,
+            "relevant": false,
+            "content_preview": "A: PaceCourt Smash is designed for badminton and indoor court use on suitable surfaces. It has a non-marking\noutsole. Q: Can I use PaceCourt Smash outdoors? A: It is intended for i"
+          }
+        ]
+      },
+      {
+        "id": "refund_timing",
+        "query": "When will I receive my refund after returning shoes?",
+        "retrieved_count": 5,
+        "relevances": [
+          true,
+          true,
+          true,
+          true,
+          false
+        ],
+        "precision_at_k": 0.8,
+        "recall_at_k": 2.0,
+        "f1_at_k": 1.1429,
+        "hit_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.5706,
+        "average_precision": 2.0,
+        "retrieved": [
+          {
+            "chunk_id": "d7f891b6-e174-47fa-9299-7fa064185eec",
+            "score": 0.68449414,
+            "page_number": 3,
+            "chunk_index": 12,
+            "relevant": true,
+            "content_preview": "Returns, Exchanges & Refunds (Sample)\n• A return or size exchange request must be raised within 7 calendar days of delivery. • Shoes must be unused, unwashed and undamaged, with or"
+          },
+          {
+            "chunk_id": "d13b3f02-23c4-4b44-8956-6188085f61ab",
+            "score": 0.6112325,
+            "page_number": 5,
+            "chunk_index": 20,
+            "relevant": true,
+            "content_preview": "A: Yes, request an exchange within 7 calendar days of delivery, provided the shoes meet the unused condition\nrequirements and the requested size is in stock. Q: How long does deliv"
+          },
+          {
+            "chunk_id": "b71a8017-3f1b-47b3-a287-1fd21b2d513b",
+            "score": 0.459664,
+            "page_number": 3,
+            "chunk_index": 14,
+            "relevant": true,
+            "content_preview": "• Warranty does not cover normal wear and tear, accidental damage, misuse, incorrect cleaning, unauthorised repairs,\nmodification, or damage caused by unsuitable activity or surfac"
+          },
+          {
+            "chunk_id": "6610fa89-72c2-4223-ae54-808af0f35d75",
+            "score": 0.42558223,
+            "page_number": 3,
+            "chunk_index": 13,
+            "relevant": true,
+            "content_preview": "• Shipping fees and COD charges are non-refundable unless the store confirms that the return is due to an incorrect,\ndamaged or defective item. • To request a return, contact suppo"
+          },
+          {
+            "chunk_id": "ce4e4713-b793-4ac5-8123-6556e78b425b",
+            "score": 0.37415367,
+            "page_number": 2,
+            "chunk_index": 10,
+            "relevant": false,
+            "content_preview": "• Compare the measurement with the store's official size chart before ordering. This sample document does not\ninclude centimetre-to-UK size conversions. • Leave roughly a thumb's w"
+          }
+        ]
+      },
+      {
+        "id": "out_of_catalog_stock",
+        "query": "Do you have PaceRun Flex 2 in UK size 14 in stock right now?",
+        "retrieved_count": 5,
+        "relevances": [
+          true,
+          false,
+          true,
+          false,
+          false
+        ],
+        "precision_at_k": 0.4,
+        "recall_at_k": 2.0,
+        "f1_at_k": 0.6667,
+        "hit_at_k": 1.0,
+        "mrr": 1.0,
+        "ndcg_at_k": 1.5,
+        "average_precision": 1.6667,
+        "retrieved": [
+          {
+            "chunk_id": "f05554c4-6f0d-4470-b003-f3a5d2ed0f03",
+            "score": 0.58891404,
+            "page_number": 1,
+            "chunk_index": 2,
+            "relevant": true,
+            "content_preview": "PC-RUN-101 — PaceRun Flex 2\nCategory: Running MRP: I2,499 Sample selling price: I1,999\nAvailable sizes: UK 6–11 (UK) Sample colours: Navy / White; Black / Lime\nMaterials and constr"
+          },
+          {
+            "chunk_id": "dc479ec7-0eb4-4667-96ae-016d0f18ae1f",
+            "score": 0.4902648,
+            "page_number": 2,
+            "chunk_index": 9,
+            "relevant": false,
+            "content_preview": "PC-RUN-103 — PaceRun Sprint Lite\nCategory: Running MRP: I1,799 Sample selling price: I1,499\nAvailable sizes: UK 5–10 (UK) Sample colours: Blue; Black / White\nMaterials and construc"
+          },
+          {
+            "chunk_id": "e8f205cf-b6ce-4144-b448-b39ef835dd44",
+            "score": 0.4899367,
+            "page_number": 5,
+            "chunk_index": 18,
+            "relevant": true,
+            "content_preview": "PaceCart Sports • Sample RAG Knowledge Base\nPage 5\n9. Frequently Asked Questions\nQ: Which shoes are best for daily running? A: PaceRun Flex 2 or PaceRun Enduro are intended for roa"
+          },
+          {
+            "chunk_id": "6afb2f9c-0cd6-448c-882a-859adc31e51e",
+            "score": 0.48208833,
+            "page_number": 1,
+            "chunk_index": 3,
+            "relevant": false,
+            "content_preview": "PC-RUN-102 — PaceRun Enduro\nCategory: Running MRP: I3,499 Sample selling price: I2,899\nAvailable sizes: UK 6–12 (UK) Sample colours: Black / Red; Grey / Blue\nMaterials and construc"
+          },
+          {
+            "chunk_id": "cbfa05c6-6cd1-46d7-857a-524e975f685c",
+            "score": 0.47290474,
+            "page_number": 1,
+            "chunk_index": 4,
+            "relevant": false,
+            "content_preview": "PC-TRN-201 — PaceTrain Core\nCategory: Training MRP: I2,199 Sample selling price: I1,799\nAvailable sizes: UK 5–11 (UK) Sample colours: Black; White / Grey\nMaterials and construction"
+          }
+        ]
+      }
+    ]
+  }
+}
