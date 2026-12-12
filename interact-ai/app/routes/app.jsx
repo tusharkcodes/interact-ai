@@ -1,13 +1,15 @@
 import { Outlet, useLoaderData, useRouteError } from "react-router";
 import { boundary } from "@shopify/shopify-app-react-router/server";
 import { AppProvider } from "@shopify/shopify-app-react-router/react";
-import { authenticate } from "../shopify.server";
 import { syncInstalledShop } from "../services/store-sync.server";
+import { authenticateMerchant } from "../services/shopify-tokens/session.server";
+import { syncOfflineAccessToken } from "../services/shopify-tokens/sync-offline-token.server";
 
 
 export const loader = async ({ request }) => {
-  const { admin, session } = await authenticate.admin(request);
+  const { admin, session } = await authenticateMerchant(request);
   await syncInstalledShop(admin, session.shop);
+  await syncOfflineAccessToken(session.shop);
   // eslint-disable-next-line no-undef
   return { apiKey: process.env.SHOPIFY_API_KEY || "" };
 };

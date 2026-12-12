@@ -8,6 +8,7 @@ from datetime import datetime, timezone
 from app.core.config import settings
 from app.core.database import get_db
 from app.models.stores.stores import Stores
+from app.services.shopify_tokens.persistence import save_offline_credentials
 
 router = APIRouter()
 
@@ -24,6 +25,18 @@ class ShopInstallPayload(BaseModel):
 class ShopScopesPayload(BaseModel):
     shop_domain: str
     granted_scopes: list[str]
+
+
+class OfflineTokenSyncPayload(BaseModel):
+    """Credentials already refreshed by the React Router Shopify library."""
+
+    shop_domain: str = Field(
+        pattern=r"^[a-zA-Z0-9][a-zA-Z0-9-]*\.myshopify\.com$"
+    )
+    access_token: str = Field(min_length=1)
+    refresh_token: str | None = None
+    expires_at: datetime | None = None
+    scope: str | None = None
 
 class CustomerDataRequestPayload(BaseModel):
     shop_domain: str
@@ -96,6 +109,44 @@ def sync_shop_installation(
         "shop_domain": store.shop_domain,
         "installation_status": store.installation_status,
     }
+
+@router.post("/shops/offline-token")
+def sync_offline_token(
+    payload: OfflineTokenSyncPayload,
+    _: None = Depends(verify_internal_secret),
+    db: Session = Depends(get_db),
+):
+    """Store the offline token the Shopify library already refreshed.
+
+    The response intentionally omits every credential.
+    """
+    shop_domain = payload.shop_domain.lower()
+    store = db.scalar(
+        select(Stores).where(Stores.shop_domain == shop_domain)
+    )
+    if store is None:
+        raise HTTPException(status_code=404, detail="Store not found")
+
+    save_offline_credentials(
+        store,
+        access_token=payload.access_token,
+        refresh_token=payload.refresh_token,
+        expires_at=payload.expires_at,
+        scopes=payload.scope,
+    )
+
+    try:
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    return {
+        "ok": True,
+        "shop_domain": store.shop_domain,
+        "offline_token_present": True,
+    }
+
 
 @router.post("/shops/uninstall")
 def sync_shop_uninstallation(

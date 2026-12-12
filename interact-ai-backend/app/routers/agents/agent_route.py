@@ -3,21 +3,16 @@
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta, timezone
 from typing import Any
 from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.orm import Session
 
 from app.core.database import SessionLocal, get_db
-from app.core.shopify_auth import (
-    exchange_for_offline_token,
-    get_shop_from_id_token,
-)
+from app.core.shopify_auth import get_shop_from_id_token
 from app.models.store_agents.knowledge_base import KnowledgeBase
 from app.models.store_agents.store_agent import StoreAgent
 from app.models.stores.stores import Stores
@@ -26,7 +21,6 @@ from app.models.credentils import Credentials
 logger = logging.getLogger(__name__)
 
 router = APIRouter()
-bearer = HTTPBearer()
 
 ALLOWED_CHANNELS = {"store-widget", "voice-widget", "both"}
 ALLOWED_STATUSES = {"draft", "active", "inactive"}
@@ -85,35 +79,6 @@ def _serialize_agent(
         "created_at": agent.created_at.isoformat() if agent.created_at else None,
         "updated_at": agent.updated_at.isoformat() if agent.updated_at else None,
     }
-
-
-def _persist_store_credentials(
-    store: Stores,
-    token_data: dict[str, Any],
-) -> None:
-    """Save Shopify offline access credentials on the store row."""
-    access_token = token_data.get("access_token")
-    if not access_token:
-        raise HTTPException(
-            status_code=502,
-            detail="Shopify token exchange did not return an access_token",
-        )
-
-    store.access_token = access_token
-    store.refresh_token = token_data.get("refresh_token") or store.refresh_token
-
-    scope = token_data.get("scope")
-    if scope:
-        store.granted_scopes = scope
-
-    expires_in = token_data.get("expires_in")
-    if expires_in is not None:
-        try:
-            store.token_expires_at = datetime.now(timezone.utc) + timedelta(
-                seconds=int(expires_in)
-            )
-        except (TypeError, ValueError):
-            store.token_expires_at = None
 
 
 def llm_config(payload: LlmConfigPayload) -> dict[str, Any]:
@@ -189,7 +154,6 @@ def list_agents(
     db: Session = Depends(get_db),
 ):
     """Return all agents for the authenticated shop/tenant."""
-    print("list_agents ----->", shop.id)
     agents = (
         db.query(StoreAgent)
         .filter(StoreAgent.store_id == shop.id)
@@ -231,12 +195,13 @@ def list_agents(
 def create_agent(
     payload: CreateAgentRequest,
     shop: Stores = Depends(get_shop_from_id_token),
-    shopify_auth: HTTPAuthorizationCredentials = Depends(bearer),
     db: Session = Depends(get_db),
 ):
     """
-    Verify Shopify session token, exchange for an offline access token,
-    persist store credentials, then create a store agent.
+    Verify the Shopify session token, then create a store agent.
+
+    Offline credentials are synced when the embedded app loads. This route
+    does not exchange or refresh tokens.
     """
     name = payload.name.strip()
     channel = payload.channel.strip()
@@ -286,25 +251,6 @@ def create_agent(
 
     resolved_llm_config = llm_config(payload.llm_config)
 
-    # Exchange session id_token -> offline access token and store credentials.
-    try:
-        token_data = exchange_for_offline_token(
-            shop=shop.shop_domain,
-            id_token=shopify_auth.credentials,
-        )
-        _persist_store_credentials(shop, token_data)
-    except HTTPException:
-        raise
-    except Exception as exc:
-        logger.exception(
-            "Failed exchanging Shopify offline token for %s",
-            shop.shop_domain,
-        )
-        raise HTTPException(
-            status_code=502,
-            detail=f"Failed to exchange Shopify access token: {exc}",
-        ) from exc
-
     if payload.is_default:
         (
             db.query(StoreAgent)
@@ -344,5 +290,5 @@ def create_agent(
     return {
         "message": "Agent created successfully",
         "agent": _serialize_agent(agent),
-        "credentials_saved": True,
+        "credentials_saved": bool(shop.access_token),
     }

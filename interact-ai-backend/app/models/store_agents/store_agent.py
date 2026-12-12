@@ -57,13 +57,13 @@ class StoreAgent(Base):
         default=dict,
         server_default=text("'{}'::jsonb"),
     )
-
+   
     # Tool configuration
-    tool_config: Mapped[dict[str, Any]] = mapped_column(
+    tool_config: Mapped[list[int]] = mapped_column(
         JSONB,
         nullable=False,
-        default=lambda: {"tools": []},
-        server_default=text("""'{"tools": []}'::jsonb"""),
+        default=list,
+        server_default=text("'[]'::jsonb"),
     )
 
     knowledge_base_id: Mapped[uuid.UUID | None] = mapped_column(

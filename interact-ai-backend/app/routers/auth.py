@@ -1,43 +1,28 @@
-
 from fastapi import APIRouter, Depends
-from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 
-from app.core.shopify_auth import (
-    get_shop_from_id_token,
-    exchange_for_offline_token,
-)
+from app.models.stores.stores import Stores
+from app.services.shopify_tokens.session_token import get_authenticated_store
 
 router = APIRouter()
 
 
 @router.get("/session")
-def get_session(shop: str = Depends(get_shop_from_id_token)):
+def get_session(store: Stores = Depends(get_authenticated_store)):
     return {
         "authenticated": True,
-        "shop": shop,
+        "shop": store.shop_domain,
     }
 
 
-@router.post("/exchange")
-def exchange_token(
-    credentials: HTTPAuthorizationCredentials = Depends(HTTPBearer()),
-):
-    from app.core.shopify_auth import get_shop_from_id_token
+@router.post("/verify-shop")
+def verify_shop(store: Stores = Depends(get_authenticated_store)):
+    """Confirm the session JWT and return non-secret store status.
 
-    # Validate the ID token before using its shop identity.
-    shop = get_shop_from_id_token(credentials)
-
-    # Prefer /api/agent/create for create+persist; this endpoint only exchanges.
-    # shop may be a Stores row from get_shop_from_id_token.
-    shop_domain = getattr(shop, "shop_domain", shop)
-    token_data = exchange_for_offline_token(
-        shop=shop_domain,
-        id_token=credentials.credentials,
-    )
-
-    # Do not return access_token or refresh_token to the browser.
+    Offline credentials are synced by the app server after Shopify refreshes
+    its own session. This route does not exchange or return tokens.
+    """
     return {
-        "authenticated": True,
-        "shop": shop_domain,
-        "scopes": token_data.get("scope"),
+        "shop": store.shop_domain,
+        "status": store.installation_status,
+        "offline_token_present": bool(store.access_token),
     }

@@ -4,14 +4,20 @@ import asyncio
 import logging
 from typing import Any, Optional
 from uuid import UUID
+from enum import Enum
+
 
 from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from pydantic import BaseModel, Field
 from sqlalchemy.orm import Session
+from app.core.shopify_auth import get_shop_from_id_token
 
 from app.core.database import get_db
 from app.models.credentils import Credentials
 from app.models.store_agents.store_agent import StoreAgent
+from app.models.stores.stores import Stores
+from app.models.tools import Tools
+from app.services.shopify_tokens import get_offline_access_token
 from app.rag.chat_service import playground_chat_service
 from app.services.connversation_summary.summary import (
     USER_TURN_THRESHOLD,
@@ -43,6 +49,12 @@ class PlaygroundChatResponse(BaseModel):
     conversation_id: str
     agent_id: str | None = None
     model: str | None = None
+
+
+class ToolStatus(str, Enum):
+    ACTIVE = "active"
+    INACTIVE = "inactive"
+    ABANDONED = "abonded"
 
 
 def _resolve_runtime_llm_config(
@@ -135,6 +147,7 @@ async def playground_chat(
     payload: PlaygroundChatRequest,
     background_tasks: BackgroundTasks,
     db: Session = Depends(get_db),
+    shop: Stores = Depends(get_shop_from_id_token),
 ):
     message = payload.message.strip()
     if not message:
@@ -192,6 +205,25 @@ async def playground_chat(
                 'Expected "active".'
             ),
         )
+    
+    access_token = get_offline_access_token(db, shop.shop_domain)
+    tool_ids = agent.tool_config
+
+    tools = (
+        db.query(Tools)
+        .filter(
+            Tools.id.in_(tool_ids),
+            Tools.status == ToolStatus.ACTIVE,
+            Tools.channels.contains(["shopify"])
+        )
+        .all()
+    )
+
+    tool_configs = [
+        tool.tool_config
+        for tool in tools
+    ]
+
 
     try:
         runtime_llm = _resolve_runtime_llm_config(db, agent.llm_config or {})
@@ -237,14 +269,16 @@ async def playground_chat(
     )
 
     try:
-        result = await asyncio.to_thread(
-            playground_chat_service,
+        result = await playground_chat_service(
             message,
             _PLAYGROUND_STORE_ID,
+            shop.shop_domain,
+            access_token,
             agent.system_prompt or "",
             runtime_llm,
             knowledge_base_ids,
-            conversation_memory,
+            tool_configs,
+            conversation_memory
         )
     except HTTPException:
         raise

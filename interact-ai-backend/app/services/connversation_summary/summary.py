@@ -20,7 +20,7 @@ from typing import Any
 from openai import OpenAI
 
 from app.core.redis import redis_client
-from app.rag.generation import _clean_answer
+from app.rag.chat_service import _clean_answer
 
 logger = logging.getLogger(__name__)
 
