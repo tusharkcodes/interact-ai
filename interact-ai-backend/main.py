@@ -10,7 +10,7 @@ from app.routers.agents.agent_route import router as agent_router
 from app.core.config import settings
 from app.core.qdrant_client import create_collection
 
-print(f"Database URL: {settings.DATABASE_URL}")
+# print(f"Database URL: {settings.DATABASE_URL}")
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):

@@ -15,6 +15,35 @@ def store_embeddings(embedded_chunks: list[dict]) -> int:
     points: list[models.PointStruct] = []
 
     for chunk in embedded_chunks:
+
+        payload = {
+            key: value
+            for key, value in chunk.items()
+            if key not in {"embedding", "sparse_embedding"} and value is not None
+        }
+
+        vectors = {
+            "dense": chunk["embedding"],
+        }
+
+        sparse_embedding = chunk.get("sparse_embedding")
+        if sparse_embedding is not None:
+            vectors["sparse"] = models.SparseVector(
+                indices=sparse_embedding["indices"],
+                values=sparse_embedding["values"],
+            )
+
+        points.append(
+            models.PointStruct(
+                id=chunk["chunk_id"],
+                vector=vectors,
+                payload=payload,
+            )
+        )
+
+
+        #below is the previous code
+        """
         payload = {
             key: value
             for key, value in chunk.items()
@@ -28,6 +57,7 @@ def store_embeddings(embedded_chunks: list[dict]) -> int:
                 payload=payload,
             )
         )
+        """
 
     for start in range(0, len(points), QDRANT_UPSERT_BATCH_SIZE):
         batch = points[start : start + QDRANT_UPSERT_BATCH_SIZE]

@@ -1,4 +1,5 @@
 from pydantic_settings import BaseSettings, SettingsConfigDict
+from typing import Literal
 
 
 class Settings(BaseSettings):
@@ -6,6 +7,8 @@ class Settings(BaseSettings):
     SHOPIFY_CLIENT_ID: str
     SHOPIFY_CLIENT_SECRET: str
     INTERNAL_SYNC_SECRET: str
+    RAG_RETRIEVAL_MODE: Literal["dense", "hybrid"] = "dense"
+    RAG_CANDIDATE_LIMIT: int = 20
 
     # Local document uploads (swap for S3/R2 later).
     UPLOAD_DIR: str = "uploads"
@@ -13,11 +16,12 @@ class Settings(BaseSettings):
 
     # Vector store
     QDRANT_URL: str = "http://localhost:6333"
-    QDRANT_COLLECTION: str = "interact_knowledge_base"
+    QDRANT_COLLECTION: str = "interact_knowledge_base_hybrid_v2"
 
     # Local embeddings (Ollama). Same model for upload and chat retrieval.
     OLLAMA_BASE_URL: str = "http://localhost:11434"
     OLLAMA_EMBED_TIMEOUT_SECONDS: int = 120
+    # QDRANT_COLLECTION: str = "interact_knowledge_base"
 
     # Conversation short-buffer + summary cache
     REDIS_URL: str = "redis://localhost:6379/0"

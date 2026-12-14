@@ -14,7 +14,8 @@ def playground_chat_service(
     # 1. Retrieve relevant chunks from Qdrant
     chunks = retrieve_context(
         query=message,
-        shop_id="tu-shark.myshopify.com",
+        # shop_id="tu-shark.myshopify.com",
+        shop_id=shop_id,
         knowledge_base_ids=knowledge_base_ids,
         limit=5,
     )

@@ -23,6 +23,8 @@ def get_shop_from_id_token(
     # The backend must verify the JWT signature and claims before trusting the shop identity.
     token = credentials.credentials
 
+    header = jwt.get_unverified_header(token)
+
     try:
         claims = jwt.decode(
             token,
@@ -50,6 +52,7 @@ def get_shop_from_id_token(
         store = db.query(Stores).filter(
         Stores.shop_domain == shop).first()
 
+
         if not store:
             raise HTTPException(
                 status_code=403,
@@ -61,11 +64,12 @@ def get_shop_from_id_token(
     except (jwt.InvalidTokenError, ValueError, KeyError):
         raise HTTPException(
             status_code=401,
-            detail="Invalid Shopify session token",
+            detail=f"Invalid Shopify session token: {str(e)}",
             headers={
                 "X-Shopify-Retry-Invalid-Session-Request": "1"
             },
         )
+
 
 def exchange_for_offline_token(shop: str, id_token: str) -> dict:
     response = requests.post(

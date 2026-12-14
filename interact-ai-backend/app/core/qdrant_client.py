@@ -1,3 +1,4 @@
+from sys import version
 from qdrant_client import QdrantClient, models
 
 from app.core.config import settings
@@ -36,7 +37,8 @@ def _collection_vector_size() -> int | None:
         return named.size
     return vectors.size
 
-
+# //previous version
+"""
 def create_collection() -> None:
     if client.collection_exists(COLLECTION_NAME):
         current_size = _collection_vector_size()
@@ -59,5 +61,43 @@ def create_collection() -> None:
         print("Qdrant collection created successfully")
     else:
         print("Qdrant collection already exists")
+
+    ensure_payload_indexes()
+"""
+
+# //Updated version in hybrid rag implementation
+def create_collection() -> None:
+    if not client.collection_exists(COLLECTION_NAME):
+        client.create_collection(
+            collection_name=COLLECTION_NAME,
+            vectors_config={
+                "dense": models.VectorParams(
+                    size=EMBEDDING_DIMENSIONS,
+                    distance=models.Distance.COSINE,
+                )
+            },
+            sparse_vectors_config={
+                "sparse": models.SparseVectorParams(
+                    index=models.SparseIndexParams(on_disk=False),
+                    modifier=models.Modifier.IDF,
+                )
+            },
+        )
+
+    info = client.get_collection(COLLECTION_NAME)
+    vectors = info.config.params.vectors
+    sparse_vectors = info.config.params.sparse_vectors
+
+    if not isinstance(vectors, dict) or "dense" not in vectors:
+        raise RuntimeError(
+            f"Qdrant collection {COLLECTION_NAME!r} does not have "
+            "the required named dense vector"
+        )
+
+    if not sparse_vectors or "sparse" not in sparse_vectors:
+        raise RuntimeError(
+            f"Qdrant collection {COLLECTION_NAME!r} does not have "
+            "the required sparse vector"
+        )
 
     ensure_payload_indexes()

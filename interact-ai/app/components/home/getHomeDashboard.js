@@ -15,13 +15,20 @@ export async function getHomeDashboard() {
     },
   });
 
+  if (!response.ok) {
+    throw new Error(`API Error: ${response.status}`);
+  }
+
+  // Read the response body only once.
   const data = await response.json();
+
+  console.log("Response Body:", data);
 
   if (!response.ok) {
     throw new Error(
       data.detail ||
-      data.error ||
-      `Dashboard request failed: ${response.status}`,
+        data.error ||
+        `Dashboard request failed: ${response.status}`,
     );
   }
 

@@ -15,5 +15,6 @@ python-docx
 python-multipart
 sentence-transformers
 qdrant-client
+fastembed
 openai
 redis

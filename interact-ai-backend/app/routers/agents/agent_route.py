@@ -189,7 +189,7 @@ def list_agents(
     db: Session = Depends(get_db),
 ):
     """Return all agents for the authenticated shop/tenant."""
-    print("list_agents ----->", shop.id)
+    # print("list_agents ----->", shop.id)
     agents = (
         db.query(StoreAgent)
         .filter(StoreAgent.store_id == shop.id)
