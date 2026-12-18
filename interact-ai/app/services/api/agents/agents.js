@@ -39,6 +39,16 @@ export async function list_Agents() {
   return response;
 }
 
+
+export async function get_Agent_By_Id(agentId) {
+  return await api.get(`/api/agent/${agentId}`);
+}
+
+
+export async function update_Agent(id, payload) {
+  return await api.put(`/api/agent/${id}`, payload);
+}
+
 /**
  * Chat with a store agent (Playground) via POST /api/chat/completion.
  */

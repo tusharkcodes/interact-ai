@@ -190,6 +190,50 @@ def list_agents(
         ]
     }
 
+@router.get("/{agent_id}")
+def get_agent_by_id(
+    agent_id: UUID,
+    shop: Stores = Depends(get_shop_from_id_token),
+    db: Session = Depends(get_db),
+):
+    # 1. Fetch agent with tenant isolation
+    agent = db.scalar(
+        select(StoreAgent).where(
+            StoreAgent.id == agent_id,
+            StoreAgent.store_id == shop.id,
+        )
+    )
+
+    if agent is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Agent not found or does not belong to this shop."
+        )
+
+    # 2. Fetch Knowledge Base name
+    kb_name = None
+
+    if agent.knowledge_base_id is not None:
+        kb = db.scalar(
+            select(KnowledgeBase).where(
+                KnowledgeBase.id == agent.knowledge_base_id,
+                KnowledgeBase.shop_id == shop.shop_domain,
+            )
+        )
+
+        if kb is None:
+            raise HTTPException(
+                status_code=404,
+                detail="Linked Knowledge Base is missing or inaccessible."
+            )
+
+        kb_name = kb.name
+
+    # 3. Serialize response
+    return _serialize_agent(
+        agent,
+        knowledge_base_name=kb_name,
+    )
 
 @router.post("/create")
 def create_agent(
@@ -291,4 +335,164 @@ def create_agent(
         "message": "Agent created successfully",
         "agent": _serialize_agent(agent),
         "credentials_saved": bool(shop.access_token),
+    }
+
+@router.put("/update/{agent_id}")
+def update_agent(
+    agent_id: UUID,
+    payload: CreateAgentRequest,
+    shop: Stores = Depends(get_shop_from_id_token),
+    db: Session = Depends(get_db),
+):
+    """
+    Update an existing agent.
+    
+    Logic:
+    1. Verify Shopify session token to identify the shop (tenant).
+    2. Check if the agent exists within that specific shop context.
+    3. Validate all payload fields (name, channel, status, llm_config, knowledge_base_id).
+    4. Perform the update and commit the transaction.
+    """
+    
+    # --- Validation Phase 1: Basic String & Enum Checks ---
+    name = payload.name.strip()
+    if not name:
+        raise HTTPException(status_code=400, detail="Agent name is required")
+
+    channel = payload.channel.strip()
+    if channel not in ALLOWED_CHANNELS:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Invalid channel. Allowed: {', '.join(sorted(ALLOWED_CHANNELS))}"
+        )
+
+    status = payload.status.strip().lower()
+    if status not in ALLOWED_STATUSES:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Invalid status. Allowed: {', '.join(sorted(ALLOWED_STATUSES))}"
+        )
+
+    # --- Validation Phase 2: Knowledge Base Existence & Scope ---
+    knowledge_base_id = payload.knowledge_base_id
+    if knowledge_base_id is not None:
+        kb = db.scalar(
+            select(KnowledgeBase)
+            .filter(
+                KnowledgeBase.id == knowledge_base_id,
+                KnowledgeBase.shop_id == shop.shop_domain,
+                KnowledgeBase.status == "active",
+            )
+        )
+        if kb is None:
+            raise HTTPException(
+                status_code=404, 
+                detail="Knowledge base not found or inactive for this shop."
+            )
+
+    # --- Validation Phase 3: LLM Config Resolution ---
+    resolved_llm_config = llm_config(payload.llm_config)
+
+    # --- Validation Phase 4: Agent Existence Check (Tenant-Safe) ---
+    existing_agent = db.scalar(
+    select(StoreAgent).where(
+        StoreAgent.id == agent_id,
+        StoreAgent.store_id == shop.id,
+    )
+)
+    
+    if existing_agent is None:
+        raise HTTPException(
+            status_code=404, 
+            detail="Agent not found or does not belong to this shop."
+        )
+
+    # --- Update Logic ---
+    update_data = {
+        "name": name,
+        "channel": channel,
+        "llm_config": resolved_llm_config,
+        "tool_config": {"tools": payload.tool_ids},
+    }
+
+    # Conditionally add fields only if they were provided and changed (optional safety)
+    if system_prompt := payload.system_prompt:
+        update_data["system_prompt"] = system_prompt
+    if welcome_message := payload.welcome_message:
+        update_data["welcome_message"] = welcome_message
+    if knowledge_base_id:
+        update_data["knowledge_base_id"] = knowledge_base_id
+    if status:
+        update_data["status"] = status
+    
+    # Handle is_default carefully (e.g., if user changes it to True, unset others)
+    if payload.is_default:
+        existing_agent.is_default = True
+        # Optional: Unset other defaults in the shop if strict singleton rule applies
+        # db.query(StoreAgent).filter(
+        #     StoreAgent.store_id == shop.id,
+        #     StoreAgent.is_default.is_(True),
+        #     StoreAgent.id != agent_id
+        # ).update({"is_default": False})
+    else:
+        existing_agent.is_default = False
+
+    try:
+        db.commit()
+        db.refresh(existing_agent)
+    except Exception as exc:
+        db.rollback()
+        logger.exception("Failed updating store agent %s", agent_id)
+        raise HTTPException(
+            status_code=500, 
+            detail=f"Failed to update agent: {exc}"
+        ) from exc
+
+    return {
+        "message": "Agent updated successfully",
+        "agent": _serialize_agent(existing_agent),
+    }
+
+@router.delete("/{agent_id}")
+def delete_agent(
+    agent_id: UUID,
+    shop: Stores = Depends(get_shop_from_id_token),
+    db: Session = Depends(get_db),
+):
+    """
+    Delete an existing agent with strict tenant isolation.
+    """
+
+    # 1. Find agent belonging to authenticated shop
+    agent = db.scalar(
+        select(StoreAgent).where(
+            StoreAgent.id == agent_id,
+            StoreAgent.store_id == shop.id,
+        )
+    )
+
+    # 2. Check existence
+    if agent is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Agent not found or does not belong to this shop."
+        )
+
+    # 3. Delete agent
+    try:
+        db.delete(agent)
+        db.commit()
+
+    except Exception as exc:
+        db.rollback()
+        logger.exception("Failed deleting agent %s", agent_id)
+
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to delete agent."
+        ) from exc
+
+    return {
+        "message": "Agent deleted successfully",
+        "agent_id": str(agent_id),
     }

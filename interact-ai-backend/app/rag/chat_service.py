@@ -148,7 +148,7 @@ KNOWLEDGE BASE CONTEXT:
 
         # 7. If no tool call, return final answer
         if not response.tool_calls:
-
+            print(f"Response -----> INSIDE NO TOOL CALLS")
             answer = response.content or ""
 
             return {
@@ -163,8 +163,10 @@ KNOWLEDGE BASE CONTEXT:
 
         # 9. Execute requested tools
         for tool_call in response.tool_calls:
-
+ 
             tool_name = tool_call.function.name
+
+            print(f"Tool name ----->: {tool_name}")
 
             # Ensure the LLM only calls tools assigned to this agent
             if tool_name not in allowed_tools:
