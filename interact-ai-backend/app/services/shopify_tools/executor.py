@@ -1,8 +1,12 @@
 
 import logging
 import json
-from app.services.shopify_tools.admin_client import ShopifyAdminClient
+from app.core.database import SessionLocal
+from app.services.shopify_tokens.storefront_token import get_storefront_access_token
+from app.services.shopify_tools.admin_client import ShopifyAdminClient, ShopifyStorefrontClient
 logger = logging.getLogger(__name__)
+
+STOREFRONT_TOOLS = {"add_to_cart", "update_cart"}
 
 
 async def get_store_products(
@@ -526,10 +530,355 @@ async def get_collection_products(
         logger.exception("Failed to execute get_collection_products")
         raise
 
+async def add_to_cart(
+    shop: str,
+    access_token: str,
+    variant_id: str,
+    quantity: int = 1,
+    cart_id: str = None
+):
+    try:
+        # 1. Validate input parameters
+        if not shop or not access_token:
+            raise ValueError("Shop and Storefront access token are required")
+
+        if not variant_id or not variant_id.strip():
+            raise ValueError("Product Variant ID cannot be empty")
+
+        if not variant_id.startswith("gid://shopify/ProductVariant/"):
+            raise ValueError("Invalid Shopify Product Variant ID")
+
+        if not isinstance(quantity, int) or isinstance(quantity, bool):
+            raise ValueError("Quantity must be an integer")
+
+        if quantity < 1:
+            raise ValueError("Quantity must be greater than zero")
+
+        if cart_id is not None:
+            if not isinstance(cart_id, str) or not cart_id.strip():
+                raise ValueError("Invalid Cart ID")
+
+            if not cart_id.startswith("gid://shopify/Cart/"):
+                raise ValueError("Invalid Shopify Cart ID")
+
+        # 2. Initialize Shopify Storefront client
+        client = ShopifyStorefrontClient(
+            shop=shop,
+            access_token=access_token
+        )
+
+        # 3. Determine cart operation
+        if cart_id:
+
+            # Add product to existing cart
+            graphql_query = """
+            mutation CartLinesAdd(
+                $cartId: ID!,
+                $lines: [CartLineInput!]!
+            ) {
+                cartLinesAdd(
+                    cartId: $cartId,
+                    lines: $lines
+                ) {
+                    cart {
+                        id
+                        checkoutUrl
+                        totalQuantity
+
+                        lines(first: 50) {
+                            nodes {
+                                id
+                                quantity
+
+                                merchandise {
+                                    ... on ProductVariant {
+                                        id
+                                        title
+
+                                        product {
+                                            id
+                                            title
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    userErrors {
+                        field
+                        message
+                    }
+
+                    warnings {
+                        code
+                        message
+                    }
+                }
+            }
+            """
+
+            variables = {
+                "cartId": cart_id.strip(),
+                "lines": [
+                    {
+                        "merchandiseId": variant_id.strip(),
+                        "quantity": quantity
+                    }
+                ]
+            }
+
+            operation = "cartLinesAdd"
+
+        else:
+
+            # Create new cart with the product
+            graphql_query = """
+            mutation CartCreate($input: CartInput) {
+                cartCreate(input: $input) {
+                    cart {
+                        id
+                        checkoutUrl
+                        totalQuantity
+
+                        lines(first: 50) {
+                            nodes {
+                                id
+                                quantity
+
+                                merchandise {
+                                    ... on ProductVariant {
+                                        id
+                                        title
+
+                                        product {
+                                            id
+                                            title
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+
+                    userErrors {
+                        field
+                        message
+                    }
+
+                    warnings {
+                        code
+                        message
+                    }
+                }
+            }
+            """
+
+            variables = {
+                "input": {
+                    "lines": [
+                        {
+                            "merchandiseId": variant_id.strip(),
+                            "quantity": quantity
+                        }
+                    ]
+                }
+            }
+
+            operation = "cartCreate"
+
+        # 4. Execute Shopify Storefront API request
+        result = await client.graphql(
+            query=graphql_query,
+            variables=variables
+        )
+
+        # 5. Validate response structure
+        if not isinstance(result, dict):
+            raise RuntimeError("Invalid Shopify response")
+
+        operation_result = result.get(operation)
+
+        if not isinstance(operation_result, dict):
+            raise RuntimeError(
+                f"Invalid Shopify {operation} response"
+            )
+
+        # 6. Check Shopify user errors
+        user_errors = operation_result.get("userErrors", [])
+
+        if user_errors:
+            raise ValueError(
+                f"Shopify cart error: {user_errors}"
+            )
+
+        cart = operation_result.get("cart")
+
+        if not isinstance(cart, dict):
+            raise RuntimeError("Cart data missing in Shopify response")
+
+        logger.info(
+            "Successfully executed %s for variant: %s",
+            operation,
+            variant_id
+        )
+
+        # 7. Return cart details
+        return {
+            "success": True,
+            "operation": operation,
+            "cart": {
+                "id": cart.get("id"),
+                "checkout_url": cart.get("checkoutUrl"),
+                "total_quantity": cart.get("totalQuantity"),
+                "lines": cart.get("lines", {}).get("nodes", [])
+            },
+            "warnings": operation_result.get("warnings", [])
+        }
+
+    except ValueError:
+        logger.warning("Invalid add_to_cart arguments")
+        raise
+
+    except Exception:
+        logger.exception("Failed to execute add_to_cart")
+        raise
+
+async def update_cart(
+    shop: str,
+    access_token: str,
+    cart_id: str,
+    cart_line_id: str,
+    quantity: int = None,
+    variant_id: str = None
+):
+    try:
+        if not shop or not access_token:
+            raise ValueError("Shop and Storefront token are required")
+
+        if not cart_id or not cart_id.startswith("gid://shopify/Cart/"):
+            raise ValueError("Invalid cart ID")
+
+        if not cart_line_id or not cart_line_id.startswith("gid://shopify/CartLine/"):
+            raise ValueError("Invalid cart line ID")
+
+        if quantity is None and variant_id is None:
+            raise ValueError("Provide quantity or variant_id")
+
+        if quantity is not None:
+            if not isinstance(quantity, int) or isinstance(quantity, bool) or quantity < 1:
+                raise ValueError("Quantity must be a positive integer")
+
+        if variant_id is not None:
+            if not variant_id.startswith("gid://shopify/ProductVariant/"):
+                raise ValueError("Invalid variant ID")
+
+        client = ShopifyStorefrontClient(
+            shop=shop,
+            access_token=access_token
+        )
+
+        graphql_query = """
+        mutation CartLinesUpdate(
+            $cartId: ID!,
+            $lines: [CartLineUpdateInput!]!
+        ) {
+            cartLinesUpdate(
+                cartId: $cartId,
+                lines: $lines
+            ) {
+                cart {
+                    id
+                    checkoutUrl
+                    totalQuantity
+                    lines(first: 50) {
+                        nodes {
+                            id
+                            quantity
+                            merchandise {
+                                ... on ProductVariant {
+                                    id
+                                    title
+                                    product {
+                                        id
+                                        title
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                userErrors {
+                    field
+                    message
+                }
+                warnings {
+                    code
+                    message
+                }
+            }
+        }
+        """
+
+        line = {"id": cart_line_id}
+
+        if quantity is not None:
+            line["quantity"] = quantity
+
+        if variant_id is not None:
+            line["merchandiseId"] = variant_id
+
+        variables = {
+            "cartId": cart_id,
+            "lines": [line]
+        }
+
+        result = await client.graphql(
+            query=graphql_query,
+            variables=variables
+        )
+
+        operation_result = result.get("cartLinesUpdate")
+
+        if not operation_result:
+            raise RuntimeError("Invalid Shopify response")
+
+        user_errors = operation_result.get("userErrors", [])
+
+        if user_errors:
+            raise ValueError(f"Shopify cart error: {user_errors}")
+
+        cart = operation_result.get("cart")
+
+        if not cart:
+            raise RuntimeError("Updated cart not returned")
+
+        return {
+            "success": True,
+            "operation": "cartLinesUpdate",
+            "cart": {
+                "id": cart.get("id"),
+                "checkout_url": cart.get("checkoutUrl"),
+                "total_quantity": cart.get("totalQuantity"),
+                "lines": cart.get("lines", {}).get("nodes", [])
+            },
+            "warnings": operation_result.get("warnings", [])
+        }
+
+    except ValueError:
+        logger.warning("Invalid update_cart arguments")
+        raise
+
+    except Exception:
+        logger.exception("Failed to update cart")
+        raise
 
 TOOL_REGISTRY = {
     "get_store_products": get_store_products,
     "get_product_details": get_product_details,
+    "get_product_collections": get_product_collections,
+    "get_collection_products": get_collection_products,
+    "add_to_cart": add_to_cart
 }
 
 
@@ -552,11 +901,17 @@ async def execute_tool(
     try:
         # 2. Parse arguments generated by LLM
         parsed_arguments = json.loads(arguments)
-
+        tool_access_token = access_token
+        if tool_name in STOREFRONT_TOOLS:
+            db = SessionLocal()
+            try:
+                tool_access_token = get_storefront_access_token(db, shop)
+            finally:
+                db.close()
         # 3. Execute the actual Python function
         result = await function(
             shop=shop,
-            access_token=access_token,
+            access_token=tool_access_token,
             **parsed_arguments
         )
 
@@ -566,239 +921,3 @@ async def execute_tool(
         logger.exception("Tool execution failed: %s", tool_name)
         raise
 
-
-
-# query GetProductDetails($productId: ID!) {
-#   product(id: $productId) {
-#     id
-#     title
-#     description
-#     descriptionHtml
-#     handle
-#     vendor
-#     productType
-#     status
-#     tags
-
-#     createdAt
-#     updatedAt
-#     publishedAt
-#     templateSuffix
-
-#     legacyResourceId
-#     onlineStoreUrl
-#     onlineStorePreviewUrl
-
-#     isGiftCard
-#     requiresSellingPlan
-#     hasOnlyDefaultVariant
-#     hasOutOfStockVariants
-#     tracksInventory
-#     totalInventory
-
-#     priceRangeV2 {
-#       minVariantPrice {
-#         amount
-#         currencyCode
-#       }
-#       maxVariantPrice {
-#         amount
-#         currencyCode
-#       }
-#     }
-
-#     compareAtPriceRange {
-#       minVariantPrice {
-#         amount
-#         currencyCode
-#       }
-#       maxVariantPrice {
-#         amount
-#         currencyCode
-#       }
-#     }
-
-#     options {
-#       id
-#       name
-#       values
-#       position
-#     }
-
-#     variants(first: 100) {
-#       nodes {
-#         id
-#         title
-#         displayName
-#         sku
-#         barcode
-#         price
-#         compareAtPrice
-#         taxable
-#         taxCode
-#         availableForSale
-#         currentlyNotInStock
-#         inventoryQuantity
-#         inventoryPolicy
-#         selectedOptions {
-#           name
-#           value
-#         }
-#         image {
-#           id
-#           url
-#           altText
-#           width
-#           height
-#         }
-#       }
-#     }
-
-#     variantsCount {
-#       count
-#       precision
-#     }
-
-#     featuredMedia {
-#       id
-#       alt
-#       mediaContentType
-#     }
-
-#     media(first: 50) {
-#       nodes {
-#         id
-#         alt
-#         mediaContentType
-#       }
-#     }
-
-#     mediaCount {
-#       count
-#       precision
-#     }
-
-#     featuredImage {
-#       id
-#       url
-#       altText
-#       width
-#       height
-#     }
-
-#     images(first: 50) {
-#       nodes {
-#         id
-#         url
-#         altText
-#         width
-#         height
-#       }
-#     }
-
-#     seo {
-#       title
-#       description
-#     }
-
-#     collections(first: 50) {
-#       nodes {
-#         id
-#         title
-#         handle
-#       }
-#     }
-
-#     category {
-#       id
-#       name
-#     }
-
-#     availablePublicationsCount {
-#       count
-#       precision
-#     }
-
-#     resourcePublicationsCount {
-#       count
-#       precision
-#     }
-
-#     sellingPlanGroupsCount {
-#       count
-#       precision
-#     }
-
-#     metafields(first: 50) {
-#       nodes {
-#         id
-#         namespace
-#         key
-#         value
-#         type
-#       }
-#     }
-#   }
-# }
-
-
-
-# Tool Schema 
-# {
-#   "name": "get_product_details",
-#   "description": "Get selected details of a Shopify product by its product ID.",
-#   "parameters": {
-#     "type": "object",
-#     "properties": {
-#       "product_id": {
-#         "type": "string",
-#         "description": "Shopify Product GID returned by get_store_products."
-#       },
-#       "fields": {
-#         "type": "array",
-#         "items": {
-#           "type": "string",
-#           "enum": [
-#             "id",
-#             "title",
-#             "description",
-#             "descriptionHtml",
-#             "handle",
-#             "vendor",
-#             "productType",
-#             "status",
-#             "tags",
-#             "createdAt",
-#             "updatedAt",
-#             "publishedAt",
-#             "totalInventory",
-#             "tracksInventory",
-#             "hasOnlyDefaultVariant",
-#             "hasOutOfStockVariants",
-#             "isGiftCard",
-#             "onlineStoreUrl",
-#             "onlineStorePreviewUrl",
-#             "options",
-#             "variants",
-#             "variantsCount",
-#             "media",
-#             "mediaCount",
-#             "featuredMedia",
-#             "priceRangeV2",
-#             "compareAtPriceRange",
-#             "seo",
-#             "category",
-#             "collections",
-#             "metafields",
-#             "availablePublicationsCount",
-#             "requiresSellingPlan",
-#             "templateSuffix",
-#             "legacyResourceId"
-#           ]
-#         }
-#       }
-#     },
-#     "required": ["product_id", "fields"],
-#     "additionalProperties": false
-#   }
-# }

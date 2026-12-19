@@ -88,6 +88,12 @@ class Stores(Base):
         nullable=True,
     )
 
+    # Storefront API token used only by cart tools. Never return this to the browser.
+    storefront_access_token: Mapped[str | None] = mapped_column(
+        Text,
+        nullable=True,
+    )
+
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True),
         server_default=func.now(),

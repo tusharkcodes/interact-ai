@@ -144,11 +144,11 @@ KNOWLEDGE BASE CONTEXT:
             llm_config=llm_config,
             messages=messages,
             tools=tool_configs,
+            
         )
 
         # 7. If no tool call, return final answer
         if not response.tool_calls:
-            print(f"Response -----> INSIDE NO TOOL CALLS")
             answer = response.content or ""
 
             return {

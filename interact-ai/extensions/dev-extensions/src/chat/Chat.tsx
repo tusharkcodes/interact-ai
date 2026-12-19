@@ -9,9 +9,28 @@ type ChatProps = {
   title: string;
 };
 
+type ShopifyWindow = Window & {
+  Shopify?: {
+    shop?: string;
+  };
+};
+
+function getShopDomain() {
+  return ((window as ShopifyWindow).Shopify?.shop || "").trim().toLowerCase();
+}
+
+function errorText(data: unknown, fallback: string) {
+  if (!data || typeof data !== "object") return fallback;
+  const detail = (data as { detail?: unknown }).detail;
+  if (typeof detail === "string" && detail.trim()) return detail;
+  return fallback;
+}
+
 export function Chat({ title }: ChatProps) {
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
+  const [sending, setSending] = useState(false);
+  const [conversationId, setConversationId] = useState<string | null>(null);
   const [messages, setMessages] = useState<Message[]>([
     { text: "Hi! 👋 How can I help you today?", sender: "bot" },
   ]);
@@ -29,26 +48,72 @@ export function Chat({ title }: ChatProps) {
     if (el) {
       el.scrollTop = el.scrollHeight;
     }
-  }, [messages]);
+  }, [messages, sending]);
 
-  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
     const question = input.trim();
-    if (!question) return;
+    if (!question || sending) return;
 
+    const shopDomain = getShopDomain();
     setMessages((prev) => [...prev, { text: question, sender: "user" }]);
     setInput("");
 
-    window.setTimeout(() => {
+    if (!shopDomain) {
       setMessages((prev) => [
         ...prev,
         {
-          text: "Thanks for your question! Our AI assistant will be connected here soon.",
+          text: "Could not detect the shop domain for this storefront.",
           sender: "bot",
         },
       ]);
-    }, 400);
+      return;
+    }
+
+    setSending(true);
+    try {
+      const response = await fetch("/apps/interact-ai/chat", {
+        method: "POST",
+        headers: {
+          Accept: "application/json",
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify({
+          shop_domain: shopDomain,
+          message: question,
+          conversation_id: conversationId,
+        }),
+      });
+
+      const data = await response.json().catch(() => null);
+      if (!response.ok) {
+        throw new Error(
+          errorText(data, `Chat request failed (${response.status}).`),
+        );
+      }
+
+      const nextConversationId =
+        typeof data?.conversation_id === "string"
+          ? data.conversation_id
+          : conversationId;
+      if (nextConversationId) {
+        setConversationId(nextConversationId);
+      }
+
+      const answer =
+        typeof data?.answer === "string" && data.answer.trim()
+          ? data.answer.trim()
+          : "No reply returned from the assistant.";
+
+      setMessages((prev) => [...prev, { text: answer, sender: "bot" }]);
+    } catch (error) {
+      const message =
+        error instanceof Error ? error.message : "Failed to reach the assistant.";
+      setMessages((prev) => [...prev, { text: message, sender: "bot" }]);
+    } finally {
+      setSending(false);
+    }
   }
 
   return (
@@ -85,6 +150,9 @@ export function Chat({ title }: ChatProps) {
               {message.text}
             </div>
           ))}
+          {sending ? (
+            <div className="interact-ai-message bot">Thinking…</div>
+          ) : null}
         </div>
 
         <form id="interact-ai-form" onSubmit={handleSubmit}>
@@ -96,9 +164,12 @@ export function Chat({ title }: ChatProps) {
             autoComplete="off"
             required
             value={input}
+            disabled={sending}
             onChange={(event) => setInput(event.target.value)}
           />
-          <button type="submit">Send</button>
+          <button type="submit" disabled={sending}>
+            Send
+          </button>
         </form>
       </section>
     </div>
