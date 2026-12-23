@@ -1,5 +1,4 @@
 import { SettingsSection } from "./SettingsSection";
-import styles from "./customization.module.css";
 
 export function AppearanceSettings({ configs, onChange }) {
   const appearance = configs.appearance;
@@ -11,7 +10,7 @@ export function AppearanceSettings({ configs, onChange }) {
         right updates as you edit.
       </s-paragraph>
 
-      <div className={styles.sectionList}>
+      <s-stack direction="block" gap="base">
         <SettingsSection icon="color" title="Colors & theme" defaultOpen>
           <s-select
             label="Theme"
@@ -220,7 +219,7 @@ export function AppearanceSettings({ configs, onChange }) {
             }
           />
         </SettingsSection>
-      </div>
+      </s-stack>
     </s-section>
   );
 }

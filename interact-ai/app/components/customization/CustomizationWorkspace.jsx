@@ -4,7 +4,9 @@ import {
   save_Widget_Customization,
 } from "../../services/api/customization/customization.js";
 import { AppearanceSettings } from "./AppearanceSettings";
+import { BehaviorSettings } from "./BehaviorSettings";
 import { ComingNextPanel } from "./ComingNextPanel";
+import { ContentSettings } from "./ContentSettings";
 import { CustomizationTabNav, TABS } from "./CustomizationTabNav";
 import {
   CUSTOMIZATION_CHANNEL,
@@ -13,13 +15,10 @@ import {
 } from "./defaults";
 import { MessagesSettings } from "./MessagesSettings";
 import { WidgetPreview } from "./WidgetPreview";
-import styles from "./customization.module.css";
 
 const COMING_NEXT_TABS = {
   "input-voice": "Input & Voice",
   shopping: "Shopping",
-  behavior: "Behavior",
-  content: "Content",
   advanced: "Advanced",
 };
 
@@ -113,7 +112,12 @@ export function CustomizationWorkspace() {
         <s-banner tone="warning">You have unsaved customization changes.</s-banner>
       ) : null}
 
-      <div className={styles.toolbar}>
+      <s-stack
+        direction="inline"
+        gap="base"
+        alignItems="center"
+        justifyContent="space-between"
+      >
         <s-badge tone="success">Live preview</s-badge>
         <s-button
           variant="primary"
@@ -122,39 +126,53 @@ export function CustomizationWorkspace() {
         >
           {saving ? "Saving..." : "Save"}
         </s-button>
-      </div>
+      </s-stack>
 
       <CustomizationTabNav activeTab={activeTab} onChange={setActiveTab} />
 
-      <div className={styles.layout}>
-        <div className={styles.settingsColumn}>
-          {loading ? (
-            <s-section>
-              <s-spinner accessibilityLabel="Loading customization" />
-            </s-section>
-          ) : (
-            <>
-              {activeTab === "appearance" ? (
-                <AppearanceSettings configs={configs} onChange={handleChange} />
-              ) : null}
-              {activeTab === "messages" ? (
-                <MessagesSettings configs={configs} onChange={handleChange} />
-              ) : null}
-              {COMING_NEXT_TABS[activeTab] ? (
-                <ComingNextPanel title={COMING_NEXT_TABS[activeTab]} />
-              ) : null}
-            </>
-          )}
-          <s-paragraph color="subdued">
-            {/* {activeTabLabel} settings update the storefront preview immediately.
-            Click Save to store them for this shop. */}
-          </s-paragraph>
-        </div>
+      <s-query-container>
+        <s-grid
+          gridTemplateColumns="@container (inline-size <= 960px) 1fr, minmax(0, 3fr) minmax(280px, 2fr)"
+          gap="base"
+          alignItems="start"
+        >
+          <s-grid-item>
+            <s-stack direction="block" gap="base">
+              {loading ? (
+                <s-section>
+                  <s-spinner accessibilityLabel="Loading customization" />
+                </s-section>
+              ) : (
+                <>
+                  {activeTab === "appearance" ? (
+                    <AppearanceSettings configs={configs} onChange={handleChange} />
+                  ) : null}
+                  {activeTab === "messages" ? (
+                    <MessagesSettings configs={configs} onChange={handleChange} />
+                  ) : null}
+                  {activeTab === "behavior" ? (
+                    <BehaviorSettings configs={configs} onChange={handleChange} />
+                  ) : null}
+                  {activeTab === "content" ? (
+                    <ContentSettings configs={configs} onChange={handleChange} />
+                  ) : null}
+                  {COMING_NEXT_TABS[activeTab] ? (
+                    <ComingNextPanel title={COMING_NEXT_TABS[activeTab]} />
+                  ) : null}
+                </>
+              )}
+              <s-paragraph color="subdued">
+                {/* {activeTabLabel} settings update the storefront preview immediately.
+                Click Save to store them for this shop. */}
+              </s-paragraph>
+            </s-stack>
+          </s-grid-item>
 
-        <div className={styles.previewColumn}>
-          <WidgetPreview configs={configs} />
-        </div>
-      </div>
+          <s-grid-item>
+            <WidgetPreview configs={configs} activeTab={activeTab} />
+          </s-grid-item>
+        </s-grid>
+      </s-query-container>
     </s-stack>
   );
 }

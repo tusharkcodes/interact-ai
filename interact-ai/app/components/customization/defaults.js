@@ -52,7 +52,32 @@ export const DEFAULT_WIDGET_CONFIGS = {
       text: "Thinking…",
     },
   },
+  behavior: {
+    animation: {
+      open: "slide",
+      close: "slide",
+    },
+    welcomePopup: {
+      enabled: true,
+      text: "Hi! Need help finding something?",
+    },
+  },
+  content: {
+    welcomeMessage: {
+      enabled: true,
+      text: "Hi! How can I help you today?",
+    },
+    suggestions: {
+      enabled: true,
+    },
+  },
 };
+
+export const DEFAULT_SUGGESTIONS = [
+  "Where is my order?",
+  "Do you ship internationally?",
+  "What is your return policy?",
+];
 
 export function mergeWidgetConfigs(saved) {
   const source = saved && typeof saved === "object" ? saved : {};
@@ -101,6 +126,30 @@ export function mergeWidgetConfigs(saved) {
       typing: {
         ...DEFAULT_WIDGET_CONFIGS.messages.typing,
         ...(source.messages?.typing || {}),
+      },
+    },
+    behavior: {
+      ...DEFAULT_WIDGET_CONFIGS.behavior,
+      ...(source.behavior || {}),
+      animation: {
+        ...DEFAULT_WIDGET_CONFIGS.behavior.animation,
+        ...(source.behavior?.animation || {}),
+      },
+      welcomePopup: {
+        ...DEFAULT_WIDGET_CONFIGS.behavior.welcomePopup,
+        ...(source.behavior?.welcomePopup || {}),
+      },
+    },
+    content: {
+      ...DEFAULT_WIDGET_CONFIGS.content,
+      ...(source.content || {}),
+      welcomeMessage: {
+        ...DEFAULT_WIDGET_CONFIGS.content.welcomeMessage,
+        ...(source.content?.welcomeMessage || {}),
+      },
+      suggestions: {
+        ...DEFAULT_WIDGET_CONFIGS.content.suggestions,
+        ...(source.content?.suggestions || {}),
       },
     },
   };

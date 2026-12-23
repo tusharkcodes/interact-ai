@@ -1,5 +1,4 @@
 import { SettingsSection } from "./SettingsSection";
-import styles from "./customization.module.css";
 
 export function MessagesSettings({ configs, onChange }) {
   const messages = configs.messages;
@@ -11,7 +10,7 @@ export function MessagesSettings({ configs, onChange }) {
         indicator. Sample messages in the preview update instantly.
       </s-paragraph>
 
-      <div className={styles.sectionList}>
+      <s-stack direction="block" gap="base">
         <SettingsSection icon="person" title="User message" defaultOpen>
           <s-color-field
             label="Bubble background"
@@ -124,7 +123,7 @@ export function MessagesSettings({ configs, onChange }) {
             }
           />
         </SettingsSection>
-      </div>
+      </s-stack>
     </s-section>
   );
 }

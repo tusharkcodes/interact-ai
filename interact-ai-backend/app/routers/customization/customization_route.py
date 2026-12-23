@@ -13,6 +13,8 @@ from app.core.database import get_db
 from app.core.shopify_auth import get_shop_from_id_token
 from app.models.stores.stores import Stores
 from app.models.widgetSettings import WidgetSettings
+from app.routers.shopifyInit import verify_internal_secret
+from app.services.chat.completion import get_store_by_domain
 
 logger = logging.getLogger(__name__)
 
@@ -73,6 +75,25 @@ DEFAULT_WIDGET_CONFIGS: dict[str, Any] = {
             "text": "Thinking…",
         },
     },
+    "behavior": {
+        "animation": {
+            "open": "slide",
+            "close": "slide",
+        },
+        "welcomePopup": {
+            "enabled": True,
+            "text": "Hi! Need help finding something?",
+        },
+    },
+    "content": {
+        "welcomeMessage": {
+            "enabled": True,
+            "text": "Hi! How can I help you today?",
+        },
+        "suggestions": {
+            "enabled": True,
+        },
+    },
 }
 
 
@@ -91,6 +112,32 @@ def _normalize_channel(channel: str | None) -> str:
     return value
 
 
+def _merge_dict(defaults: dict[str, Any], saved: Any) -> dict[str, Any]:
+    source = saved if isinstance(saved, dict) else {}
+    merged: dict[str, Any] = {}
+    for key, default_value in defaults.items():
+        saved_value = source.get(key, default_value)
+        if isinstance(default_value, dict):
+            merged[key] = _merge_dict(default_value, saved_value)
+        else:
+            merged[key] = saved_value
+    for key, saved_value in source.items():
+        if key not in merged:
+            merged[key] = saved_value
+    return merged
+
+
+def _merged_widget_configs(saved: Any) -> dict[str, Any]:
+    return _merge_dict(DEFAULT_WIDGET_CONFIGS, saved)
+
+
+def _normalize_shop_domain(shop_domain: str | None) -> str:
+    value = (shop_domain or "").strip().lower()
+    if not value.endswith(".myshopify.com"):
+        raise HTTPException(status_code=400, detail="Invalid shop domain.")
+    return value
+
+
 def _serialize_widget_settings(row: WidgetSettings) -> dict[str, Any]:
     return {
         "id": row.id,
@@ -100,6 +147,45 @@ def _serialize_widget_settings(row: WidgetSettings) -> dict[str, Any]:
         "created_at": row.created_at.isoformat() if row.created_at else None,
         "updated_at": row.updated_at.isoformat() if row.updated_at else None,
     }
+
+
+@router.get("/storefront/customization")
+def get_storefront_widget_settings(
+    shop_domain: str,
+    channel: str = DEFAULT_CHANNEL,
+    db: Session = Depends(get_db),
+    _: None = Depends(verify_internal_secret),
+):
+    """Load saved widget customization for the storefront using shop domain."""
+    resolved_shop = _normalize_shop_domain(shop_domain)
+    resolved_channel = _normalize_channel(channel)
+    store = get_store_by_domain(db, resolved_shop)
+    row = (
+        db.query(WidgetSettings)
+        .filter(
+            WidgetSettings.store_id == store.id,
+            WidgetSettings.channel == resolved_channel,
+        )
+        .first()
+    )
+    configs = _merged_widget_configs(
+        row.configs if row is not None else DEFAULT_WIDGET_CONFIGS
+    )
+    if row is None:
+        return {
+            "widget_settings": {
+                "id": None,
+                "store_id": store.id,
+                "channel": resolved_channel,
+                "configs": configs,
+                "created_at": None,
+                "updated_at": None,
+            }
+        }
+
+    payload = _serialize_widget_settings(row)
+    payload["configs"] = configs
+    return {"widget_settings": payload}
 
 
 @router.get("/customization")

@@ -1,86 +1,3 @@
-.layout {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(280px, 2fr);
-  gap: 16px;
-  align-items: start;
-}
-
-.settingsColumn,
-.previewColumn {
-  min-width: 0;
-}
-
-.previewColumn {
-  position: sticky;
-  top: 16px;
-}
-
-@media (max-width: 960px) {
-  .layout {
-    grid-template-columns: 1fr;
-  }
-
-  .previewColumn {
-    position: static;
-  }
-}
-
-.toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-}
-
-.tabs {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-}
-
-.sectionList {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.sectionCard {
-  border: 1px solid #e3e3e3;
-  border-radius: 12px;
-  background: #fff;
-  overflow: hidden;
-}
-
-.sectionToggle {
-  width: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 16px;
-  border: 0;
-  background: transparent;
-  cursor: pointer;
-  text-align: left;
-}
-
-.sectionTitle {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 14px;
-  font-weight: 600;
-  color: #303030;
-}
-
-.sectionBody {
-  padding: 0 16px 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-}
-
 .previewWrap {
   display: flex;
   flex-direction: column;
@@ -106,12 +23,79 @@
   font-size: 13px;
 }
 
-.widget {
+.widgetDock {
   position: absolute;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.widget {
+  position: relative;
   display: flex;
   flex-direction: column;
   overflow: hidden;
   box-shadow: 0 12px 32px rgba(17, 17, 17, 0.16);
+}
+
+.launcher {
+  width: 64px;
+  height: 64px;
+  border: 0;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 13px;
+  font-weight: 650;
+  cursor: pointer;
+  box-shadow: 0 10px 24px rgba(17, 17, 17, 0.18);
+}
+
+.welcomePopup {
+  max-width: 220px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(17, 17, 17, 0.14);
+  line-height: 1.4;
+  font-size: 13px;
+}
+
+.suggestions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 12px 10px;
+}
+
+.suggestionChip {
+  border: 1px solid;
+  border-radius: 999px;
+  padding: 6px 10px;
+  font-size: 12px;
+  background: #fff;
+}
+
+.openFade {
+  animation: previewFadeIn 240ms ease;
+}
+
+.closeFade {
+  animation: previewFadeOut 240ms ease forwards;
+}
+
+.openSlide {
+  animation: previewSlideIn 240ms ease;
+}
+
+.closeSlide {
+  animation: previewSlideOut 240ms ease forwards;
+}
+
+.openScale {
+  animation: previewScaleIn 240ms ease;
+}
+
+.closeScale {
+  animation: previewScaleOut 240ms ease forwards;
 }
 
 .header {
@@ -145,6 +129,11 @@
   font-size: 20px;
   line-height: 1;
   cursor: default;
+  color: inherit;
+}
+
+button.closeButton {
+  cursor: pointer;
 }
 
 .thread {
@@ -243,5 +232,67 @@
   40% {
     transform: translateY(-3px);
     opacity: 1;
+  }
+}
+
+@keyframes previewFadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes previewFadeOut {
+  from {
+    opacity: 1;
+  }
+  to {
+    opacity: 0;
+  }
+}
+
+@keyframes previewSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes previewSlideOut {
+  from {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+}
+
+@keyframes previewScaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.86);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes previewScaleOut {
+  from {
+    opacity: 1;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(0.86);
   }
 }

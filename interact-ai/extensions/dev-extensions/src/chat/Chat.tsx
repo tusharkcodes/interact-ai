@@ -1,8 +1,9 @@
-import { FormEvent, useEffect, useRef, useState } from "react";
+import { CSSProperties, FormEvent, useEffect, useMemo, useRef, useState } from "react";
 
 type Message = {
   text: string;
   sender: "user" | "bot";
+  createdAt: number;
 };
 
 type ChatProps = {
@@ -15,6 +16,147 @@ type ShopifyWindow = Window & {
   };
 };
 
+type WidgetConfigs = {
+  appearance: {
+    colors: {
+      theme: string;
+      primary: string;
+      background: string;
+      headerBackground: string;
+      headerText: string;
+      accent: string;
+    };
+    typography: {
+      fontFamily: string;
+      fontSize: number;
+      fontWeight: string;
+    };
+    dimensions: {
+      width: number;
+      height: number;
+      borderRadius: number;
+    };
+    position: {
+      placement: string;
+      offsetX: number;
+      offsetY: number;
+    };
+    header: {
+      title: string;
+      subtitle: string;
+      showClose: boolean;
+    };
+  };
+  messages: {
+    user: { background: string; text: string; borderRadius: number };
+    agent: { background: string; text: string; borderRadius: number };
+    timestamps: { enabled: boolean; format: string };
+    typing: { enabled: boolean; style: string; text: string };
+  };
+  behavior: {
+    animation: { open: string; close: string };
+    welcomePopup: { enabled: boolean; text: string };
+  };
+  content: {
+    welcomeMessage: { enabled: boolean; text: string };
+    suggestions: { enabled: boolean };
+  };
+};
+
+const DEFAULT_CONFIGS: WidgetConfigs = {
+  appearance: {
+    colors: {
+      theme: "light",
+      primary: "#111111",
+      background: "#ffffff",
+      headerBackground: "#ffffff",
+      headerText: "#111111",
+      accent: "#16a34a",
+    },
+    typography: {
+      fontFamily: "Inter, sans-serif",
+      fontSize: 14,
+      fontWeight: "400",
+    },
+    dimensions: {
+      width: 360,
+      height: 520,
+      borderRadius: 16,
+    },
+    position: {
+      placement: "bottom-right",
+      offsetX: 20,
+      offsetY: 20,
+    },
+    header: {
+      title: "Chat with us",
+      subtitle: "We usually reply in a few minutes",
+      showClose: true,
+    },
+  },
+  messages: {
+    user: {
+      background: "#111111",
+      text: "#ffffff",
+      borderRadius: 16,
+    },
+    agent: {
+      background: "#f3f4f6",
+      text: "#111111",
+      borderRadius: 16,
+    },
+    timestamps: {
+      enabled: true,
+      format: "12h",
+    },
+    typing: {
+      enabled: true,
+      style: "dots",
+      text: "Thinking…",
+    },
+  },
+  behavior: {
+    animation: {
+      open: "slide",
+      close: "slide",
+    },
+    welcomePopup: {
+      enabled: true,
+      text: "Hi! Need help finding something?",
+    },
+  },
+  content: {
+    welcomeMessage: {
+      enabled: true,
+      text: "Hi! How can I help you today?",
+    },
+    suggestions: {
+      enabled: true,
+    },
+  },
+};
+
+const DEFAULT_SUGGESTIONS = [
+  "Where is my order?",
+  "Do you ship internationally?",
+  "What is your return policy?",
+];
+
+const ANIMATION_MS = 240;
+
+const WIDGET_KEYFRAMES = `
+@keyframes interactAiPulse {
+  0%, 80%, 100% { transform: translateY(0); opacity: 0.4; }
+  40% { transform: translateY(-3px); opacity: 1; }
+}
+@keyframes interactAiFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes interactAiFadeOut { from { opacity: 1; } to { opacity: 0; } }
+@keyframes interactAiSlideIn { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+@keyframes interactAiSlideOut { from { opacity: 1; transform: translateY(0); } to { opacity: 0; transform: translateY(24px); } }
+@keyframes interactAiScaleIn { from { opacity: 0; transform: scale(0.86); } to { opacity: 1; transform: scale(1); } }
+@keyframes interactAiScaleOut { from { opacity: 1; transform: scale(1); } to { opacity: 0; transform: scale(0.86); } }
+`;
+
 function getShopDomain() {
   return ((window as ShopifyWindow).Shopify?.shop || "").trim().toLowerCase();
 }
@@ -26,16 +168,170 @@ function errorText(data: unknown, fallback: string) {
   return fallback;
 }
 
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return Boolean(value) && typeof value === "object" && !Array.isArray(value);
+}
+
+function mergeConfigs(saved: unknown): WidgetConfigs {
+  const source = isRecord(saved) ? saved : {};
+  const appearance = isRecord(source.appearance) ? source.appearance : {};
+  const messages = isRecord(source.messages) ? source.messages : {};
+  const behavior = isRecord(source.behavior) ? source.behavior : {};
+  const content = isRecord(source.content) ? source.content : {};
+
+  return {
+    appearance: {
+      colors: {
+        ...DEFAULT_CONFIGS.appearance.colors,
+        ...(isRecord(appearance.colors) ? appearance.colors : {}),
+      },
+      typography: {
+        ...DEFAULT_CONFIGS.appearance.typography,
+        ...(isRecord(appearance.typography) ? appearance.typography : {}),
+      },
+      dimensions: {
+        ...DEFAULT_CONFIGS.appearance.dimensions,
+        ...(isRecord(appearance.dimensions) ? appearance.dimensions : {}),
+      },
+      position: {
+        ...DEFAULT_CONFIGS.appearance.position,
+        ...(isRecord(appearance.position) ? appearance.position : {}),
+      },
+      header: {
+        ...DEFAULT_CONFIGS.appearance.header,
+        ...(isRecord(appearance.header) ? appearance.header : {}),
+      },
+    },
+    messages: {
+      user: {
+        ...DEFAULT_CONFIGS.messages.user,
+        ...(isRecord(messages.user) ? messages.user : {}),
+      },
+      agent: {
+        ...DEFAULT_CONFIGS.messages.agent,
+        ...(isRecord(messages.agent) ? messages.agent : {}),
+      },
+      timestamps: {
+        ...DEFAULT_CONFIGS.messages.timestamps,
+        ...(isRecord(messages.timestamps) ? messages.timestamps : {}),
+      },
+      typing: {
+        ...DEFAULT_CONFIGS.messages.typing,
+        ...(isRecord(messages.typing) ? messages.typing : {}),
+      },
+    },
+    behavior: {
+      animation: {
+        ...DEFAULT_CONFIGS.behavior.animation,
+        ...(isRecord(behavior.animation) ? behavior.animation : {}),
+      },
+      welcomePopup: {
+        ...DEFAULT_CONFIGS.behavior.welcomePopup,
+        ...(isRecord(behavior.welcomePopup) ? behavior.welcomePopup : {}),
+      },
+    },
+    content: {
+      welcomeMessage: {
+        ...DEFAULT_CONFIGS.content.welcomeMessage,
+        ...(isRecord(content.welcomeMessage) ? content.welcomeMessage : {}),
+      },
+      suggestions: {
+        ...DEFAULT_CONFIGS.content.suggestions,
+        ...(isRecord(content.suggestions) ? content.suggestions : {}),
+      },
+    },
+  } as WidgetConfigs;
+}
+
+function formatTime(timestamp: number, format: string) {
+  return new Date(timestamp).toLocaleTimeString([], {
+    hour: "numeric",
+    minute: "2-digit",
+    hour12: format !== "24h",
+  });
+}
+
+function animationCss(kind: "open" | "close", style: string) {
+  if (!style || style === "none") return undefined;
+  const label = style.charAt(0).toUpperCase() + style.slice(1);
+  if (!["Fade", "Slide", "Scale"].includes(label)) return undefined;
+  return `interactAi${label}${kind === "open" ? "In" : "Out"} ${ANIMATION_MS}ms ease${kind === "close" ? " forwards" : ""}`;
+}
+
+function welcomeMessages(configs: WidgetConfigs): Message[] {
+  if (
+    configs.content.welcomeMessage.enabled &&
+    configs.content.welcomeMessage.text.trim()
+  ) {
+    return [
+      {
+        text: configs.content.welcomeMessage.text.trim(),
+        sender: "bot",
+        createdAt: Date.now(),
+      },
+    ];
+  }
+  return [];
+}
+
 export function Chat({ title }: ChatProps) {
   const [open, setOpen] = useState(false);
+  const [panelMounted, setPanelMounted] = useState(false);
+  const [panelAnimation, setPanelAnimation] = useState<string | undefined>();
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
-  const [messages, setMessages] = useState<Message[]>([
-    { text: "Hi! 👋 How can I help you today?", sender: "bot" },
-  ]);
+  const [configs, setConfigs] = useState<WidgetConfigs>(DEFAULT_CONFIGS);
+  const [messages, setMessages] = useState<Message[]>(() =>
+    welcomeMessages(DEFAULT_CONFIGS),
+  );
   const messagesRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
+  const closeTimerRef = useRef<number | null>(null);
+  const [usedSuggestion, setUsedSuggestion] = useState(false);
+
+  const isLeft = configs.appearance.position.placement === "bottom-left";
+  const headerTitle = configs.appearance.header.title.trim() || title;
+
+  useEffect(() => {
+    let cancelled = false;
+
+    async function loadCustomization() {
+      const shopDomain = getShopDomain();
+      if (!shopDomain) return;
+
+      try {
+        const params = new URLSearchParams({
+          shop_domain: shopDomain,
+          channel: "store-widget",
+        });
+        const response = await fetch(
+          `/apps/interact-ai/storefront/customization?${params.toString()}`,
+          { headers: { Accept: "application/json" } },
+        );
+        const data = await response.json().catch(() => null);
+        if (!response.ok) {
+          throw new Error(
+            errorText(data, `Customization request failed (${response.status}).`),
+          );
+        }
+        const next = mergeConfigs(data?.widget_settings?.configs);
+        if (!cancelled) {
+          setConfigs(next);
+          setMessages((prev) =>
+            prev.length <= 1 ? welcomeMessages(next) : prev,
+          );
+        }
+      } catch (error) {
+        console.error("Could not load widget customization.", error);
+      }
+    }
+
+    loadCustomization();
+    return () => {
+      cancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     if (open) {
@@ -50,15 +346,49 @@ export function Chat({ title }: ChatProps) {
     }
   }, [messages, sending]);
 
-  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
+  useEffect(() => {
+    return () => {
+      if (closeTimerRef.current) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
 
-    const question = input.trim();
-    if (!question || sending) return;
+  function openWidget() {
+    if (closeTimerRef.current) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+    setPanelMounted(true);
+    setOpen(true);
+    setPanelAnimation(animationCss("open", configs.behavior.animation.open));
+  }
+
+  function closeWidget() {
+    setOpen(false);
+    const closeAnimation = animationCss("close", configs.behavior.animation.close);
+    if (!closeAnimation) {
+      setPanelMounted(false);
+      setPanelAnimation(undefined);
+      return;
+    }
+    setPanelAnimation(closeAnimation);
+    closeTimerRef.current = window.setTimeout(() => {
+      setPanelMounted(false);
+      setPanelAnimation(undefined);
+      closeTimerRef.current = null;
+    }, ANIMATION_MS);
+  }
+
+  async function sendMessage(question: string) {
+    const trimmed = question.trim();
+    if (!trimmed || sending) return;
 
     const shopDomain = getShopDomain();
-    setMessages((prev) => [...prev, { text: question, sender: "user" }]);
+    setMessages((prev) => [
+      ...prev,
+      { text: trimmed, sender: "user", createdAt: Date.now() },
+    ]);
     setInput("");
+    setUsedSuggestion(true);
 
     if (!shopDomain) {
       setMessages((prev) => [
@@ -66,6 +396,7 @@ export function Chat({ title }: ChatProps) {
         {
           text: "Could not detect the shop domain for this storefront.",
           sender: "bot",
+          createdAt: Date.now(),
         },
       ]);
       return;
@@ -81,7 +412,7 @@ export function Chat({ title }: ChatProps) {
         },
         body: JSON.stringify({
           shop_domain: shopDomain,
-          message: question,
+          message: trimmed,
           conversation_id: conversationId,
         }),
       });
@@ -106,72 +437,311 @@ export function Chat({ title }: ChatProps) {
           ? data.answer.trim()
           : "No reply returned from the assistant.";
 
-      setMessages((prev) => [...prev, { text: answer, sender: "bot" }]);
+      setMessages((prev) => [
+        ...prev,
+        { text: answer, sender: "bot", createdAt: Date.now() },
+      ]);
     } catch (error) {
       const message =
         error instanceof Error ? error.message : "Failed to reach the assistant.";
-      setMessages((prev) => [...prev, { text: message, sender: "bot" }]);
+      setMessages((prev) => [
+        ...prev,
+        { text: message, sender: "bot", createdAt: Date.now() },
+      ]);
     } finally {
       setSending(false);
     }
   }
 
+  async function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    await sendMessage(input);
+  }
+
+  const dockStyle = useMemo<CSSProperties>(
+    () => ({
+      position: "fixed",
+      zIndex: 9999,
+      display: "flex",
+      flexDirection: "column",
+      alignItems: isLeft ? "flex-start" : "flex-end",
+      gap: 10,
+      bottom: configs.appearance.position.offsetY,
+      left: isLeft ? configs.appearance.position.offsetX : "auto",
+      right: isLeft ? "auto" : configs.appearance.position.offsetX,
+      fontFamily: configs.appearance.typography.fontFamily,
+      fontSize: configs.appearance.typography.fontSize,
+      fontWeight: configs.appearance.typography.fontWeight,
+    }),
+    [configs, isLeft],
+  );
+
+  const showPopup =
+    !open &&
+    configs.behavior.welcomePopup.enabled &&
+    configs.behavior.welcomePopup.text.trim();
+  const showSuggestions =
+    configs.content.suggestions.enabled && !usedSuggestion && !sending;
+
   return (
     <div id="interact-ai-widget">
-      <button
-        id="interact-ai-toggle"
-        type="button"
-        aria-label="Open chat"
-        hidden={open}
-        onClick={() => setOpen(true)}
-      >
-        Chat with us
-      </button>
-
-      <section id="interact-ai-panel" hidden={!open}>
-        <header id="interact-ai-header">
-          <strong id="interact-ai-title">{title}</strong>
-          <button
-            id="interact-ai-close"
-            type="button"
-            aria-label="Close chat"
-            onClick={() => setOpen(false)}
+      <style>{WIDGET_KEYFRAMES}</style>
+      <div style={dockStyle}>
+        {showPopup ? (
+          <div
+            style={{
+              maxWidth: 220,
+              padding: "10px 12px",
+              borderRadius: 14,
+              background: configs.appearance.colors.background,
+              color: configs.appearance.colors.primary,
+              boxShadow: "0 10px 24px rgba(17, 17, 17, 0.14)",
+              lineHeight: 1.4,
+            }}
           >
-            ×
-          </button>
-        </header>
+            {configs.behavior.welcomePopup.text}
+          </div>
+        ) : null}
 
-        <div id="interact-ai-messages" aria-live="polite" ref={messagesRef}>
-          {messages.map((message, index) => (
-            <div
-              key={`${message.sender}-${index}`}
-              className={`interact-ai-message ${message.sender}`}
+        {panelMounted ? (
+          <section
+            id="interact-ai-panel"
+            style={{
+              position: "relative",
+              right: "auto",
+              bottom: "auto",
+              width: `min(${configs.appearance.dimensions.width}px, calc(100vw - 32px))`,
+              height: configs.appearance.dimensions.height,
+              maxHeight: "calc(100vh - 48px)",
+              background: configs.appearance.colors.background,
+              color: configs.appearance.colors.primary,
+              border: "1px solid #ddd",
+              borderRadius: configs.appearance.dimensions.borderRadius,
+              boxShadow: "0 8px 30px #0003",
+              display: "flex",
+              flexDirection: "column",
+              overflow: "hidden",
+              animation: panelAnimation,
+            }}
+          >
+            <header
+              id="interact-ai-header"
+              style={{
+                display: "flex",
+                alignItems: "flex-start",
+                justifyContent: "space-between",
+                padding: 16,
+                background: configs.appearance.colors.headerBackground,
+                color: configs.appearance.colors.headerText,
+              }}
             >
-              {message.text}
-            </div>
-          ))}
-          {sending ? (
-            <div className="interact-ai-message bot">Thinking…</div>
-          ) : null}
-        </div>
+              <div>
+                <strong id="interact-ai-title">{headerTitle}</strong>
+                {configs.appearance.header.subtitle ? (
+                  <div style={{ fontSize: 12, opacity: 0.72, marginTop: 2 }}>
+                    {configs.appearance.header.subtitle}
+                  </div>
+                ) : null}
+              </div>
+              {configs.appearance.header.showClose ? (
+                <button
+                  id="interact-ai-close"
+                  type="button"
+                  aria-label="Close chat"
+                  onClick={closeWidget}
+                  style={{
+                    border: "none",
+                    background: "transparent",
+                    color: "inherit",
+                    fontSize: 24,
+                    cursor: "pointer",
+                  }}
+                >
+                  ×
+                </button>
+              ) : null}
+            </header>
 
-        <form id="interact-ai-form" onSubmit={handleSubmit}>
-          <input
-            id="interact-ai-input"
-            ref={inputRef}
-            type="text"
-            placeholder="Ask a question..."
-            autoComplete="off"
-            required
-            value={input}
-            disabled={sending}
-            onChange={(event) => setInput(event.target.value)}
-          />
-          <button type="submit" disabled={sending}>
-            Send
+            <div
+              id="interact-ai-messages"
+              aria-live="polite"
+              ref={messagesRef}
+              style={{ flex: 1, overflowY: "auto", padding: 14 }}
+            >
+              {messages.map((message, index) => {
+                const bubble =
+                  message.sender === "user"
+                    ? configs.messages.user
+                    : configs.messages.agent;
+                return (
+                  <div
+                    key={`${message.sender}-${index}`}
+                    className={`interact-ai-message ${message.sender}`}
+                    style={{
+                      maxWidth: "85%",
+                      padding: "10px 12px",
+                      marginBottom: 10,
+                      marginLeft: message.sender === "user" ? "auto" : 0,
+                      borderRadius: bubble.borderRadius,
+                      background: bubble.background,
+                      color: bubble.text,
+                    }}
+                  >
+                    {message.text}
+                    {configs.messages.timestamps.enabled ? (
+                      <div style={{ fontSize: 11, opacity: 0.62, marginTop: 4 }}>
+                        {formatTime(
+                          message.createdAt,
+                          configs.messages.timestamps.format,
+                        )}
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
+              {sending && configs.messages.typing.enabled ? (
+                <div
+                  className="interact-ai-message bot"
+                  style={{
+                    maxWidth: "85%",
+                    padding: "10px 12px",
+                    marginBottom: 10,
+                    borderRadius: configs.messages.agent.borderRadius,
+                    background: configs.messages.agent.background,
+                    color: configs.messages.agent.text,
+                  }}
+                >
+                  {configs.messages.typing.style === "text" ? (
+                    configs.messages.typing.text
+                  ) : (
+                    <span
+                      style={{
+                        display: "inline-flex",
+                        alignItems: "center",
+                        gap: 4,
+                        minHeight: 18,
+                      }}
+                    >
+                      {[0, 1, 2].map((index) => (
+                        <span
+                          key={index}
+                          style={{
+                            width: 6,
+                            height: 6,
+                            borderRadius: "50%",
+                            background: "currentColor",
+                            opacity: 0.55,
+                            animation: "interactAiPulse 1s infinite ease-in-out",
+                            animationDelay: `${index * 0.15}s`,
+                          }}
+                        />
+                      ))}
+                    </span>
+                  )}
+                </div>
+              ) : null}
+            </div>
+
+            {showSuggestions ? (
+              <div
+                style={{
+                  display: "flex",
+                  flexWrap: "wrap",
+                  gap: 8,
+                  padding: "0 12px 10px",
+                }}
+              >
+                {DEFAULT_SUGGESTIONS.map((suggestion) => (
+                  <button
+                    key={suggestion}
+                    type="button"
+                    onClick={() => sendMessage(suggestion)}
+                    style={{
+                      border: `1px solid ${configs.appearance.colors.accent}`,
+                      borderRadius: 999,
+                      padding: "6px 10px",
+                      fontSize: 12,
+                      background: "#fff",
+                      color: configs.appearance.colors.primary,
+                      cursor: "pointer",
+                    }}
+                  >
+                    {suggestion}
+                  </button>
+                ))}
+              </div>
+            ) : null}
+
+            <form
+              id="interact-ai-form"
+              onSubmit={handleSubmit}
+              style={{
+                display: "flex",
+                gap: 8,
+                padding: 12,
+                borderTop: "1px solid #eee",
+              }}
+            >
+              <input
+                id="interact-ai-input"
+                ref={inputRef}
+                type="text"
+                placeholder="Ask a question..."
+                autoComplete="off"
+                required
+                value={input}
+                disabled={sending}
+                onChange={(event) => setInput(event.target.value)}
+                style={{
+                  flex: 1,
+                  minWidth: 0,
+                  padding: 10,
+                  border: "1px solid #ccc",
+                  borderRadius: 8,
+                }}
+              />
+              <button
+                type="submit"
+                disabled={sending}
+                style={{
+                  padding: "10px 14px",
+                  border: "none",
+                  borderRadius: 8,
+                  background: configs.appearance.colors.accent,
+                  color: "white",
+                  cursor: "pointer",
+                }}
+              >
+                Send
+              </button>
+            </form>
+          </section>
+        ) : null}
+
+        {!open ? (
+          <button
+            id="interact-ai-toggle"
+            type="button"
+            aria-label="Open chat"
+            onClick={openWidget}
+            style={{
+              position: "relative",
+              right: "auto",
+              bottom: "auto",
+              border: "none",
+              borderRadius: 28,
+              padding: "15px 22px",
+              background: configs.appearance.colors.accent,
+              color: "white",
+              fontSize: 15,
+              cursor: "pointer",
+              boxShadow: "0 4px 16px #0003",
+            }}
+          >
+            Chat with us
           </button>
-        </form>
-      </section>
+        ) : null}
+      </div>
     </div>
   );
 }
