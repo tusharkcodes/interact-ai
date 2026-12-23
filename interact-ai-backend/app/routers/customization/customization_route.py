@@ -23,79 +23,6 @@ router = APIRouter()
 ALLOWED_CHANNELS = {"shopify", "store-widget", "voice-widget"}
 DEFAULT_CHANNEL = "store-widget"
 
-DEFAULT_WIDGET_CONFIGS: dict[str, Any] = {
-    "appearance": {
-        "colors": {
-            "theme": "light",
-            "primary": "#111111",
-            "background": "#ffffff",
-            "headerBackground": "#ffffff",
-            "headerText": "#111111",
-            "accent": "#16a34a",
-        },
-        "typography": {
-            "fontFamily": "Inter, sans-serif",
-            "fontSize": 14,
-            "fontWeight": "400",
-        },
-        "dimensions": {
-            "width": 360,
-            "height": 520,
-            "borderRadius": 16,
-        },
-        "position": {
-            "placement": "bottom-right",
-            "offsetX": 20,
-            "offsetY": 20,
-        },
-        "header": {
-            "title": "Chat with us",
-            "subtitle": "We usually reply in a few minutes",
-            "showClose": True,
-        },
-    },
-    "messages": {
-        "user": {
-            "background": "#111111",
-            "text": "#ffffff",
-            "borderRadius": 16,
-        },
-        "agent": {
-            "background": "#f3f4f6",
-            "text": "#111111",
-            "borderRadius": 16,
-        },
-        "timestamps": {
-            "enabled": True,
-            "format": "12h",
-        },
-        "typing": {
-            "enabled": True,
-            "style": "dots",
-            "text": "Thinking…",
-        },
-    },
-    "behavior": {
-        "animation": {
-            "open": "slide",
-            "close": "slide",
-        },
-        "welcomePopup": {
-            "enabled": True,
-            "text": "Hi! Need help finding something?",
-        },
-    },
-    "content": {
-        "welcomeMessage": {
-            "enabled": True,
-            "text": "Hi! How can I help you today?",
-        },
-        "suggestions": {
-            "enabled": True,
-        },
-    },
-}
-
 
 class CreateWidgetSettingsRequest(BaseModel):
     channel: str = Field(default=DEFAULT_CHANNEL, max_length=100)
@@ -127,8 +54,77 @@ def _merge_dict(defaults: dict[str, Any], saved: Any) -> dict[str, Any]:
     return merged
 
 
-def _merged_widget_configs(saved: Any) -> dict[str, Any]:
-    return _merge_dict(DEFAULT_WIDGET_CONFIGS, saved)
+def _as_config_dict(value: Any) -> dict[str, Any]:
+    return value if isinstance(value, dict) else {}
+
+
+def _get_shop_widget_settings(
+    db: Session,
+    store_id: int,
+    channel: str,
+) -> WidgetSettings | None:
+    return (
+        db.query(WidgetSettings)
+        .filter(
+            WidgetSettings.store_id == store_id,
+            WidgetSettings.channel == channel,
+        )
+        .first()
+    )
+
+
+def _get_default_widget_settings(
+    db: Session,
+    channel: str,
+) -> WidgetSettings | None:
+    return (
+        db.query(WidgetSettings)
+        .filter(
+            WidgetSettings.store_id.is_(None),
+            WidgetSettings.channel == channel,
+        )
+        .first()
+    )
+
+
+def _resolve_widget_settings(
+    db: Session,
+    store_id: int,
+    channel: str,
+) -> tuple[WidgetSettings | None, dict[str, Any]]:
+    default_row = _get_default_widget_settings(db, channel)
+    default_configs = _as_config_dict(default_row.configs if default_row else None)
+    shop_row = _get_shop_widget_settings(db, store_id, channel)
+    if shop_row is None:
+        return None, default_configs
+
+    shop_configs = _as_config_dict(shop_row.configs)
+    if default_configs:
+        return shop_row, _merge_dict(default_configs, shop_configs)
+    return shop_row, shop_configs
+
+
+def _widget_settings_payload(
+    store_id: int,
+    channel: str,
+    row: WidgetSettings | None,
+    configs: dict[str, Any],
+) -> dict[str, Any]:
+    if row is None:
+        return {
+            "widget_settings": {
+                "id": None,
+                "store_id": store_id,
+                "channel": channel,
+                "configs": configs,
+                "created_at": None,
+                "updated_at": None,
+            }
+        }
+
+    payload = _serialize_widget_settings(row)
+    payload["configs"] = configs
+    return {"widget_settings": payload}
 
 
 def _normalize_shop_domain(shop_domain: str | None) -> str:
@@ -160,32 +156,8 @@ def get_storefront_widget_settings(
     resolved_shop = _normalize_shop_domain(shop_domain)
     resolved_channel = _normalize_channel(channel)
     store = get_store_by_domain(db, resolved_shop)
-    row = (
-        db.query(WidgetSettings)
-        .filter(
-            WidgetSettings.store_id == store.id,
-            WidgetSettings.channel == resolved_channel,
-        )
-        .first()
-    )
-    configs = _merged_widget_configs(
-        row.configs if row is not None else DEFAULT_WIDGET_CONFIGS
-    )
-    if row is None:
-        return {
-            "widget_settings": {
-                "id": None,
-                "store_id": store.id,
-                "channel": resolved_channel,
-                "configs": configs,
-                "created_at": None,
-                "updated_at": None,
-            }
-        }
-
-    payload = _serialize_widget_settings(row)
-    payload["configs"] = configs
-    return {"widget_settings": payload}
+    row, configs = _resolve_widget_settings(db, store.id, resolved_channel)
+    return _widget_settings_payload(store.id, resolved_channel, row, configs)
 
 
 @router.get("/customization")
@@ -196,30 +168,8 @@ def get_widget_settings(
 ):
     """Load saved widget customization for the authenticated shop."""
     resolved_channel = _normalize_channel(channel)
-    row = (
-        db.query(WidgetSettings)
-        .filter(
-            WidgetSettings.store_id == shop.id,
-            WidgetSettings.channel == resolved_channel,
-        )
-        .first()
-    )
-    if row is None:
-        return {
-            "widget_settings": {
-                "id": None,
-                "store_id": shop.id,
-                "channel": resolved_channel,
-                "configs": DEFAULT_WIDGET_CONFIGS,
-                "created_at": None,
-                "updated_at": None,
-            }
-        }
-
-    configs = row.configs if isinstance(row.configs, dict) and row.configs else DEFAULT_WIDGET_CONFIGS
-    payload = _serialize_widget_settings(row)
-    payload["configs"] = configs
-    return {"widget_settings": payload}
+    row, configs = _resolve_widget_settings(db, shop.id, resolved_channel)
+    return _widget_settings_payload(shop.id, resolved_channel, row, configs)
 
 
 @router.post("/customization")
@@ -239,14 +189,7 @@ def create_widget_settings(
     if not isinstance(payload.configs, dict):
         raise HTTPException(status_code=400, detail="configs must be an object")
 
-    row = (
-        db.query(WidgetSettings)
-        .filter(
-            WidgetSettings.store_id == shop.id,
-            WidgetSettings.channel == channel,
-        )
-        .first()
-    )
+    row = _get_shop_widget_settings(db, shop.id, channel)
 
     try:
         if row is None:

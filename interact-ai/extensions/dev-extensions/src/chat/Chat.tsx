@@ -63,79 +63,6 @@ type WidgetConfigs = {
   };
 };
 
-const DEFAULT_CONFIGS: WidgetConfigs = {
-  appearance: {
-    colors: {
-      theme: "light",
-      primary: "#111111",
-      background: "#ffffff",
-      headerBackground: "#ffffff",
-      headerText: "#111111",
-      accent: "#16a34a",
-    },
-    typography: {
-      fontFamily: "Inter, sans-serif",
-      fontSize: 14,
-      fontWeight: "400",
-    },
-    dimensions: {
-      width: 360,
-      height: 520,
-      borderRadius: 16,
-    },
-    position: {
-      placement: "bottom-right",
-      offsetX: 20,
-      offsetY: 20,
-    },
-    header: {
-      title: "Chat with us",
-      subtitle: "We usually reply in a few minutes",
-      showClose: true,
-    },
-  },
-  messages: {
-    user: {
-      background: "#111111",
-      text: "#ffffff",
-      borderRadius: 16,
-    },
-    agent: {
-      background: "#f3f4f6",
-      text: "#111111",
-      borderRadius: 16,
-    },
-    timestamps: {
-      enabled: true,
-      format: "12h",
-    },
-    typing: {
-      enabled: true,
-      style: "dots",
-      text: "Thinking…",
-    },
-  },
-  behavior: {
-    animation: {
-      open: "slide",
-      close: "slide",
-    },
-    welcomePopup: {
-      enabled: true,
-      text: "Hi! Need help finding something?",
-    },
-  },
-  content: {
-    welcomeMessage: {
-      enabled: true,
-      text: "Hi! How can I help you today?",
-    },
-    suggestions: {
-      enabled: true,
-    },
-  },
-};
-
 const DEFAULT_SUGGESTIONS = [
   "Where is my order?",
   "Do you ship internationally?",
@@ -172,75 +99,153 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
-function mergeConfigs(saved: unknown): WidgetConfigs {
-  const source = isRecord(saved) ? saved : {};
-  const appearance = isRecord(source.appearance) ? source.appearance : {};
-  const messages = isRecord(source.messages) ? source.messages : {};
-  const behavior = isRecord(source.behavior) ? source.behavior : {};
-  const content = isRecord(source.content) ? source.content : {};
+function readString(source: Record<string, unknown>, key: string): string | null {
+  return typeof source[key] === "string" ? source[key] : null;
+}
 
-  return {
+function readNumber(source: Record<string, unknown>, key: string): number | null {
+  return typeof source[key] === "number" && Number.isFinite(source[key])
+    ? source[key]
+    : null;
+}
+
+function readBoolean(
+  source: Record<string, unknown>,
+  key: string,
+): boolean | null {
+  return typeof source[key] === "boolean" ? source[key] : null;
+}
+
+function parseConfigs(saved: unknown): WidgetConfigs | null {
+  if (!isRecord(saved)) return null;
+
+  const appearance = isRecord(saved.appearance) ? saved.appearance : null;
+  const messages = isRecord(saved.messages) ? saved.messages : null;
+  const behavior = isRecord(saved.behavior) ? saved.behavior : null;
+  const content = isRecord(saved.content) ? saved.content : null;
+  if (!appearance || !messages || !behavior || !content) return null;
+
+  const colors = isRecord(appearance.colors) ? appearance.colors : null;
+  const typography = isRecord(appearance.typography) ? appearance.typography : null;
+  const dimensions = isRecord(appearance.dimensions) ? appearance.dimensions : null;
+  const position = isRecord(appearance.position) ? appearance.position : null;
+  const header = isRecord(appearance.header) ? appearance.header : null;
+  const user = isRecord(messages.user) ? messages.user : null;
+  const agent = isRecord(messages.agent) ? messages.agent : null;
+  const timestamps = isRecord(messages.timestamps) ? messages.timestamps : null;
+  const typing = isRecord(messages.typing) ? messages.typing : null;
+  const animation = isRecord(behavior.animation) ? behavior.animation : null;
+  const welcomePopup = isRecord(behavior.welcomePopup)
+    ? behavior.welcomePopup
+    : null;
+  const welcomeMessage = isRecord(content.welcomeMessage)
+    ? content.welcomeMessage
+    : null;
+  const suggestions = isRecord(content.suggestions) ? content.suggestions : null;
+
+  if (
+    !colors ||
+    !typography ||
+    !dimensions ||
+    !position ||
+    !header ||
+    !user ||
+    !agent ||
+    !timestamps ||
+    !typing ||
+    !animation ||
+    !welcomePopup ||
+    !welcomeMessage ||
+    !suggestions
+  ) {
+    return null;
+  }
+
+  const parsed: WidgetConfigs = {
     appearance: {
       colors: {
-        ...DEFAULT_CONFIGS.appearance.colors,
-        ...(isRecord(appearance.colors) ? appearance.colors : {}),
+        theme: readString(colors, "theme") ?? "",
+        primary: readString(colors, "primary") ?? "",
+        background: readString(colors, "background") ?? "",
+        headerBackground: readString(colors, "headerBackground") ?? "",
+        headerText: readString(colors, "headerText") ?? "",
+        accent: readString(colors, "accent") ?? "",
       },
       typography: {
-        ...DEFAULT_CONFIGS.appearance.typography,
-        ...(isRecord(appearance.typography) ? appearance.typography : {}),
+        fontFamily: readString(typography, "fontFamily") ?? "",
+        fontSize: readNumber(typography, "fontSize") ?? 0,
+        fontWeight: readString(typography, "fontWeight") ?? "",
       },
       dimensions: {
-        ...DEFAULT_CONFIGS.appearance.dimensions,
-        ...(isRecord(appearance.dimensions) ? appearance.dimensions : {}),
+        width: readNumber(dimensions, "width") ?? 0,
+        height: readNumber(dimensions, "height") ?? 0,
+        borderRadius: readNumber(dimensions, "borderRadius") ?? 0,
       },
       position: {
-        ...DEFAULT_CONFIGS.appearance.position,
-        ...(isRecord(appearance.position) ? appearance.position : {}),
+        placement: readString(position, "placement") ?? "",
+        offsetX: readNumber(position, "offsetX") ?? 0,
+        offsetY: readNumber(position, "offsetY") ?? 0,
       },
       header: {
-        ...DEFAULT_CONFIGS.appearance.header,
-        ...(isRecord(appearance.header) ? appearance.header : {}),
+        title: readString(header, "title") ?? "",
+        subtitle: readString(header, "subtitle") ?? "",
+        showClose: readBoolean(header, "showClose") ?? false,
       },
     },
     messages: {
       user: {
-        ...DEFAULT_CONFIGS.messages.user,
-        ...(isRecord(messages.user) ? messages.user : {}),
+        background: readString(user, "background") ?? "",
+        text: readString(user, "text") ?? "",
+        borderRadius: readNumber(user, "borderRadius") ?? 0,
       },
       agent: {
-        ...DEFAULT_CONFIGS.messages.agent,
-        ...(isRecord(messages.agent) ? messages.agent : {}),
+        background: readString(agent, "background") ?? "",
+        text: readString(agent, "text") ?? "",
+        borderRadius: readNumber(agent, "borderRadius") ?? 0,
       },
       timestamps: {
-        ...DEFAULT_CONFIGS.messages.timestamps,
-        ...(isRecord(messages.timestamps) ? messages.timestamps : {}),
+        enabled: readBoolean(timestamps, "enabled") ?? false,
+        format: readString(timestamps, "format") ?? "",
       },
       typing: {
-        ...DEFAULT_CONFIGS.messages.typing,
-        ...(isRecord(messages.typing) ? messages.typing : {}),
+        enabled: readBoolean(typing, "enabled") ?? false,
+        style: readString(typing, "style") ?? "",
+        text: readString(typing, "text") ?? "",
       },
     },
     behavior: {
       animation: {
-        ...DEFAULT_CONFIGS.behavior.animation,
-        ...(isRecord(behavior.animation) ? behavior.animation : {}),
+        open: readString(animation, "open") ?? "",
+        close: readString(animation, "close") ?? "",
       },
       welcomePopup: {
-        ...DEFAULT_CONFIGS.behavior.welcomePopup,
-        ...(isRecord(behavior.welcomePopup) ? behavior.welcomePopup : {}),
+        enabled: readBoolean(welcomePopup, "enabled") ?? false,
+        text: readString(welcomePopup, "text") ?? "",
       },
     },
     content: {
       welcomeMessage: {
-        ...DEFAULT_CONFIGS.content.welcomeMessage,
-        ...(isRecord(content.welcomeMessage) ? content.welcomeMessage : {}),
+        enabled: readBoolean(welcomeMessage, "enabled") ?? false,
+        text: readString(welcomeMessage, "text") ?? "",
       },
       suggestions: {
-        ...DEFAULT_CONFIGS.content.suggestions,
-        ...(isRecord(content.suggestions) ? content.suggestions : {}),
+        enabled: readBoolean(suggestions, "enabled") ?? false,
       },
     },
-  } as WidgetConfigs;
+  };
+
+  if (
+    !parsed.appearance.colors.primary ||
+    !parsed.appearance.colors.background ||
+    !parsed.appearance.colors.accent ||
+    !parsed.appearance.typography.fontFamily ||
+    !parsed.appearance.dimensions.width ||
+    !parsed.appearance.dimensions.height
+  ) {
+    return null;
+  }
+
+  return parsed;
 }
 
 function formatTime(timestamp: number, format: string) {
@@ -281,17 +286,15 @@ export function Chat({ title }: ChatProps) {
   const [input, setInput] = useState("");
   const [sending, setSending] = useState(false);
   const [conversationId, setConversationId] = useState<string | null>(null);
-  const [configs, setConfigs] = useState<WidgetConfigs>(DEFAULT_CONFIGS);
-  const [messages, setMessages] = useState<Message[]>(() =>
-    welcomeMessages(DEFAULT_CONFIGS),
-  );
+  const [configs, setConfigs] = useState<WidgetConfigs | null>(null);
+  const [messages, setMessages] = useState<Message[]>([]);
   const messagesRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const closeTimerRef = useRef<number | null>(null);
   const [usedSuggestion, setUsedSuggestion] = useState(false);
 
-  const isLeft = configs.appearance.position.placement === "bottom-left";
-  const headerTitle = configs.appearance.header.title.trim() || title;
+  const isLeft = configs?.appearance.position.placement === "bottom-left";
+  const headerTitle = configs?.appearance.header.title.trim() || title;
 
   useEffect(() => {
     let cancelled = false;
@@ -315,12 +318,13 @@ export function Chat({ title }: ChatProps) {
             errorText(data, `Customization request failed (${response.status}).`),
           );
         }
-        const next = mergeConfigs(data?.widget_settings?.configs);
+        const next = parseConfigs(data?.widget_settings?.configs);
+        if (!next) {
+          throw new Error("Customization response is missing widget settings.");
+        }
         if (!cancelled) {
           setConfigs(next);
-          setMessages((prev) =>
-            prev.length <= 1 ? welcomeMessages(next) : prev,
-          );
+          setMessages(welcomeMessages(next));
         }
       } catch (error) {
         console.error("Could not load widget customization.", error);
@@ -353,6 +357,7 @@ export function Chat({ title }: ChatProps) {
   }, []);
 
   function openWidget() {
+    if (!configs) return;
     if (closeTimerRef.current) {
       window.clearTimeout(closeTimerRef.current);
       closeTimerRef.current = null;
@@ -363,6 +368,7 @@ export function Chat({ title }: ChatProps) {
   }
 
   function closeWidget() {
+    if (!configs) return;
     setOpen(false);
     const closeAnimation = animationCss("close", configs.behavior.animation.close);
     if (!closeAnimation) {
@@ -459,22 +465,27 @@ export function Chat({ title }: ChatProps) {
   }
 
   const dockStyle = useMemo<CSSProperties>(
-    () => ({
-      position: "fixed",
-      zIndex: 9999,
-      display: "flex",
-      flexDirection: "column",
-      alignItems: isLeft ? "flex-start" : "flex-end",
-      gap: 10,
-      bottom: configs.appearance.position.offsetY,
-      left: isLeft ? configs.appearance.position.offsetX : "auto",
-      right: isLeft ? "auto" : configs.appearance.position.offsetX,
-      fontFamily: configs.appearance.typography.fontFamily,
-      fontSize: configs.appearance.typography.fontSize,
-      fontWeight: configs.appearance.typography.fontWeight,
-    }),
+    () =>
+      configs
+        ? {
+            position: "fixed",
+            zIndex: 9999,
+            display: "flex",
+            flexDirection: "column",
+            alignItems: isLeft ? "flex-start" : "flex-end",
+            gap: 10,
+            bottom: configs.appearance.position.offsetY,
+            left: isLeft ? configs.appearance.position.offsetX : "auto",
+            right: isLeft ? "auto" : configs.appearance.position.offsetX,
+            fontFamily: configs.appearance.typography.fontFamily,
+            fontSize: configs.appearance.typography.fontSize,
+            fontWeight: configs.appearance.typography.fontWeight,
+          }
+        : {},
     [configs, isLeft],
   );
+
+  if (!configs) return null;
 
   const showPopup =
     !open &&
