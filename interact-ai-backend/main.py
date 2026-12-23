@@ -8,6 +8,7 @@ from app.routers.documents.documents import router as documents_router
 from app.routers.chat import router as playground_chat_router
 from app.routers.storefront_chat import router as storefront_chat_router
 from app.routers.agents.agent_route import router as agent_router
+from app.routers.customization.customization_route import router as customization_router
 from app.core.config import settings
 from app.core.qdrant_client import create_collection
 
@@ -35,6 +36,7 @@ app.include_router(agent_router, prefix="/api/agent", tags=["Agents"])
 app.include_router(shopify_init_router, prefix="/api/internal", tags=["Internal"])
 app.include_router(storefront_chat_router, prefix="/api/internal", tags=["Storefront"])
 app.include_router(playground_chat_router, prefix="/api/chat", tags=["Chat"])
+app.include_router(customization_router, prefix="/api/widget", tags=["Customization"])
 
 
 @app.get("/")
