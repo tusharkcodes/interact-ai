@@ -22,7 +22,8 @@ from app.models.store_agents.knowledge_base_document import (  # noqa: F401
 )
 from app.models.store_agents.store_agent import StoreAgent  # noqa: F401
 from app.models.stores.stores import Stores  # noqa: F401
-
+# from app.models.widget_settings import WidgetSettings  # noqa: F401
+from app.models.widgetSettings import WidgetSettings  # noqa: F401
 config = context.config
 
 if config.config_file_name is not None:
